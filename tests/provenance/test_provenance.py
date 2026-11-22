@@ -23,7 +23,7 @@ DOPANTS = ROOT / "opentcad" / "process" / "doping" / "data"
 # The shipped values that cite no source. Citing one means removing it here;
 # a new uncited value fails the test. Phase 3 asks for this list to be empty.
 UNCITED = {
-    "Si": {"recombination.B_rad_cm3_per_s", "velocity_saturation.vsat_h_cm_s"},
+    "Si": {"recombination.B_rad_cm3_per_s"},
     "SiO2": set(),
 }
 
@@ -85,6 +85,15 @@ def test_shipped_dopant_tables_cite_their_values():
 def test_n_i_cites_the_paper_that_gives_its_value():
     (src,) = load_material("Si").sources_of("ni_cm3_300K")
     assert src.doi == "10.1063/1.1529297" and "9.65e9" in src.note
+
+
+def test_saturation_velocities_cite_the_table_that_gives_them():
+    si = load_material("Si")
+    for name, value in (("velocity_saturation.vsat_e_cm_s", "1.02e7"),
+                        ("velocity_saturation.vsat_h_cm_s", "0.72e7")):
+        (src,) = si.sources_of(name)
+        assert src.doi == "10.1016/S1369-8001(00)00015-9"
+        assert "Table 1" in src.note and value in src.note
 
 
 def test_nominal_values_say_they_are_opentcad_s_own():

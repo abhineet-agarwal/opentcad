@@ -95,8 +95,8 @@ recombination:
   B_rad_cm3_per_s: 9.5e-15  # Radiative (negligible in Si)
 
 velocity_saturation:
-  vsat_e_cm_s: 1.02e7  # [cm/s] Ref: Canali et al. (1975) IEEE TED
-  vsat_h_cm_s: 0.72e7
+  vsat_e_cm_s: 1.02e7  # [cm/s] Ref: Quay et al. (2000), Table 1
+  vsat_h_cm_s: 0.72e7  # [cm/s]
   beta_e: 2.0
   beta_h: 1.0
 
@@ -122,8 +122,8 @@ calibration:
 # --- Sources ----------------------------------------------------------------
 # Citations carried over from this file's comments say where the value is
 # published; they were not re-checked against the paper unless the note says so.
-# Citations added in 2026-11 (klaassen1991, palankovski2000, ludwig1956, and
-# altermatt2003 for n_i) were checked: the note says where the value appears.
+# Citations added in 2026-11 (klaassen1991, palankovski2000, ludwig1956, quay2000,
+# and altermatt2003 for n_i) were checked: the note says where the value appears.
 # `nominal` and `midgap` are OpenTCAD's own choices, not published values.
 sources:
   green1990:
@@ -157,11 +157,16 @@ sources:
     cite: J. Dziewior, W. Schmid, Auger coefficients for highly doped and highly
       excited silicon, Appl. Phys. Lett. 31, 346 (1977)
     doi: 10.1063/1.89694
-  canali1975:
-    cite: C. Canali, G. Majni, R. Minder, G. Ottaviani, Electron and hole drift
-      velocity measurements in silicon and their empirical relation to electric
-      field and temperature, IEEE Trans. Electron Devices 22, 1045 (1975)
-    doi: 10.1109/T-ED.1975.18267
+  quay2000:
+    cite: R. Quay, C. Moglestue, V. Palankovski, S. Selberherr, A temperature
+      dependent model for the saturation velocity in semiconductor materials,
+      Mater. Sci. Semicond. Process. 3, 149 (2000)
+    doi: 10.1016/S1369-8001(00)00015-9
+    note: Checked on the paper. Table 1 gives vsat300 = 1.02e7 cm/s for electrons
+      and 0.72e7 cm/s for holes in Si (temperature coefficients A = 0.74 and 0.37 in
+      vsat = vsat300 / (1 - A + A T/300)). Table 2 says the Si electron values are
+      fitted to measurements by Jacoboni et al. (1977) and the hole values to Canali
+      et al. (1971). This file used to cite Canali et al. (1975) for vsat_e.
   vanoverstraeten1970:
     cite: R. Van Overstraeten, H. De Man, Measurement of the ionization rates in
       diffused silicon p-n junctions, Solid-State Electron. 13, 583 (1970)
@@ -215,7 +220,8 @@ cite:
   recombination.Et_eV: midgap
   recombination.Cn_cm6_per_s: dziewior1977
   recombination.Cp_cm6_per_s: dziewior1977
-  velocity_saturation.vsat_e_cm_s: canali1975
+  velocity_saturation.vsat_e_cm_s: quay2000
+  velocity_saturation.vsat_h_cm_s: quay2000
   velocity_saturation.beta_e: palankovski2000
   velocity_saturation.beta_h: palankovski2000
   avalanche: vanoverstraeten1970

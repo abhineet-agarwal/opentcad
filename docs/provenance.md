@@ -166,6 +166,7 @@ These were checked: the source's note says where the value appears.
 | Silicon Nc, 2.86e19 cm⁻³ | Palankovski (TU Wien thesis, 2000) | Table 3.20, a fit to Green's data (−0.14 + 1.56 + 1.44 at 300 K) |
 | Varshni α = 4.73e-4 eV/K, β = 636 K | Klaassen (SISDEP 1991); Palankovski (2000) | eq. (20), which credits Thurmond (1975); Table 3.8 |
 | Constant mobilities, 1350 and 480 cm²/Vs | Ludwig & Watters (1956) | abstract: 1350 ± 100 and 480 ± 15 at 300 K |
+| Saturation velocities, 1.02e7 (electrons) and 0.72e7 cm/s (holes) | Quay et al. (2000) | Table 1, fitted to measurements by Jacoboni et al. (1977, electrons) and Canali et al. (1971, holes). The file used to cite Canali et al. (1975) for the electron value |
 | High-field exponents β = 2 (electrons), 1 (holes) | Palankovski (2000) | Table 3.27 |
 | SiO₂ electron affinity, 0.95 eV | Williams (1965) | abstract: the SiO₂ conduction band is about 0.9 eV below vacuum |
 | Slotboom N_ref, 1e17 cm⁻³ | Slotboom & de Graaff (1976) | as Klaassen (1991, eq. 22) quotes it |
@@ -189,12 +190,9 @@ asks for this list to be empty; `tests/provenance` stops it from growing.
 | Where | Value | Why it is still uncited |
 |---|---|---|
 | `Si.yaml` | `recombination.B_rad_cm3_per_s`, 9.5e-15 cm³/s | not found in a source; the Ioffe database gives 1.1e-14 (Gerlach et al., 1972) and Trupke et al. (2003) report a lower value |
-| `Si.yaml` | `velocity_saturation.vsat_h_cm_s`, 0.72e7 cm/s | not found in a source; Palankovski (2000, Table 3.31) gives 0.704e7 |
-| Slotboom model code | `E_ref_eV`, 6.92 meV | Slotboom & de Graaff's fit uses 9 mV with N_ref = 1e17 cm⁻³ (Klaassen 1991, eq. 22); no paper is recorded for 6.92 meV with that N_ref |
+| Slotboom model code | `E_ref_eV`, 6.92 meV | Slotboom & de Graaff's fit uses 9 mV with N_ref = 1e17 cm⁻³ (Klaassen 1991, eq. 22); no paper is recorded for 6.92 meV with that N_ref. Tidy3D's documentation gives 6.92 mV with N_ref = 1.3e17 cm⁻³ and attributes it to Klaassen, Slotboom & de Graaff (1992), which was not available to check |
 
 These carried-over citations are doubtful and need checking against the papers:
-- **Silicon vsat_e, 1.02e7 cm/s, cited to Canali et al. (1975):** Palankovski
-  (2000, Table 3.31) gives 1.0e7, and Canali's own fit could not be checked.
 - **The implant tables' "Sze & Ng, Table 14.4":** not checked; the table
   number may be wrong.
 - **SiO₂ band gap, cited to "DiMaria (1995)":** the file gives no fuller
