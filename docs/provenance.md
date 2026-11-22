@@ -154,8 +154,8 @@ Calibration keeps this straight:
 
 A citation says where a value is published. Most shipped citations were moved
 from the comments the files already had, as written. Their DOIs, authors and
-titles were checked against Crossref, but the values themselves were not
-checked against the papers.
+titles were checked against Crossref. The values are checked one by one; the
+tables below say which were checked, and against what.
 
 These were checked: the source's note says where the value appears.
 
@@ -168,9 +168,19 @@ These were checked: the source's note says where the value appears.
 | Constant mobilities, 1350 and 480 cm²/Vs | Ludwig & Watters (1956) | abstract: 1350 ± 100 and 480 ± 15 at 300 K |
 | Saturation velocities, 1.02e7 (electrons) and 0.72e7 cm/s (holes) | Quay et al. (2000) | Table 1, fitted to measurements by Jacoboni et al. (1977, electrons) and Canali et al. (1971, holes). The file used to cite Canali et al. (1975) for the electron value |
 | High-field exponents β = 2 (electrons), 1 (holes) | Palankovski (2000) | Table 3.27 |
+| Auger coefficients, Cn = 2.8e-31 and Cp = 9.9e-32 cm⁶/s | Dziewior & Schmid (1977) | abstract |
 | SiO₂ electron affinity, 0.95 eV | Williams (1965) | abstract: the SiO₂ conduction band is about 0.9 eV below vacuum |
 | Slotboom N_ref, 1e17 cm⁻³ | Slotboom & de Graaff (1976) | as Klaassen (1991, eq. 22) quotes it |
 | Si consumed per unit oxide, 0.44 | Radi (TU Wien thesis, 1998) | sec. 2.2 |
+
+These were checked against another implementation or a secondary source,
+not the paper:
+
+| Values | Cited paper | Checked against |
+|---|---|---|
+| Klaassen mobility, all 31 | Klaassen (1992) | DEVSIM 2.10.0's `Klaassen.py`: equal. COMSOL's Klaassen defaults differ: they use the phosphorus set for electrons (μmax 1414, μmin 68.5, N_ref,1 9.20e16, α1 0.711; here the arsenic set 1417, 52.2, 9.68e16, 0.68) and N_ref,1 = 2.23e17 cm⁻³ for holes (here 2.2e17) |
+| Lombardi surface mobility, all 16 | Darwish et al. (1997) | DEVSIM 2.10.0's `Klaassen.py`: equal |
+| Avalanche coefficients | Van Overstraeten & de Man (1970) | Allpix Squared's documentation, which takes them from the paper's abstract: equal. The paper gives other hole coefficients above 4e5 V/cm (6.71e5 /cm, 1.693e6 V/cm); OpenTCAD uses the low-field ones at all fields |
 
 ## OpenTCAD's own values
 
@@ -197,3 +207,6 @@ These carried-over citations are doubtful and need checking against the papers:
   number may be wrong.
 - **SiO₂ band gap, cited to "DiMaria (1995)":** the file gives no fuller
   reference.
+
+No code reads the band gaps (silicon's or SiO₂'s) or silicon's Varshni
+coefficients yet, so they never appear in a run's record.

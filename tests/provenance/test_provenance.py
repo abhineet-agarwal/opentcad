@@ -96,6 +96,17 @@ def test_saturation_velocities_cite_the_table_that_gives_them():
         assert "Table 1" in src.note and value in src.note
 
 
+@pytest.mark.parametrize("name, says", [
+    ("recombination.Cn_cm6_per_s", "abstract gives Cp = 9.9e-32 and Cn = 2.8e-31"),
+    ("mobility_klaassen.mu_max_e", "checked equal to it, not to the paper"),
+    ("mobility_lombardi.B_e", "checked equal to it, not to the paper"),
+    ("avalanche.a_n_per_cm", "Not checked on the paper itself"),
+])
+def test_carried_over_citations_say_what_they_were_checked_against(name, says):
+    (src,) = load_material("Si").sources_of(name)
+    assert says in src.note
+
+
 def test_nominal_values_say_they_are_opentcad_s_own():
     si = load_material("Si")
     for name in ("recombination.tau_n_s", "recombination.tau_p_s", "recombination.Et_eV"):

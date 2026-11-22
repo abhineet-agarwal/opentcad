@@ -91,6 +91,11 @@
   - One shipped value (silicon's radiative coefficient) and one code constant
     (Slotboom's E_ref, 6.92 meV) have no recorded source yet; runs list them
     (docs/provenance.md).
+  - Silicon's Auger coefficients were checked against Dziewior & Schmid's
+    abstract. The Klaassen and Lombardi coefficients equal DEVSIM 2.10.0's
+    `Klaassen.py`, and the avalanche coefficients the values Allpix Squared
+    takes from Van Overstraeten & de Man's abstract; neither was checked on
+    the paper. The source notes say so.
   - Fitted variants cite the fit, and `apply_overrides` marks what it sets.
 - **Simulation files and CLI.** YAML/JSON simulation files, checked before they
   run (`opentcad check | run`). Parameter sweeps with extracted metrics
