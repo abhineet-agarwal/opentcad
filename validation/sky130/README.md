@@ -57,6 +57,28 @@ effects are small.
 - Device physics: Lombardi surface mobility over Klaassen, SRH, Boltzmann
   statistics, no bandgap narrowing; 300 K.
 
+## Sources
+
+The SkyWater data was read from local copies at these commits:
+
+- **Model cards** (reference curves, `toxe`): sky130_fd_pr
+  [`1232782c`](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/commit/1232782c1b9fab3aacda74d67ce7c92bf7da8105)
+  (2025-01-23); the nfet_01v8 tt card is
+  [`cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.pm3.spice`](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/1232782c1b9fab3aacda74d67ce7c92bf7da8105/cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.pm3.spice).
+- **PDK build** that ngspice loads the cards through (`sky130.lib.spice`):
+  open_pdks
+  [`b01f6d28`](https://github.com/fossi-foundation/open-pdks/commit/b01f6d281922e2185acf13fb855b338bb97ff460)
+  (2025-07-31).
+- **Design criteria** (p-well profile, well depth, junction depth; Tables 3a
+  and 3b): skywater-pdk
+  [`docs/rules/assumptions.rst` at `7198cf64`](https://github.com/google/skywater-pdk/blob/7198cf647113f56041e02abf3eb623692820c5e1/docs/rules/assumptions.rst)
+  ([rendered](https://skywater-pdk.readthedocs.io/en/main/rules/assumptions.html),
+  which follows `main`).
+- **Simulator:** [ngspice](https://ngspice.sourceforge.io/) 44.2.
+
+`nfet_01v8_tt_reference.json` records the open_pdks and sky130_fd_pr commits,
+the corner and the ngspice version of each extraction.
+
 ## What passing means
 
 The process-to-device chain (Pearson implants, anneal, 2-D drift-diffusion,
