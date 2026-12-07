@@ -149,6 +149,13 @@
   - that every page is in the sidebar;
   - that the tutorial code runs;
   - that the API pages match the code.
+- **How it works.** A documentation section that explains how a transistor works
+  with the simulated SKY130 `nfet_01v8`'s own numbers: carriers and doping, the
+  process steps, accumulation/depletion/inversion with the gate's C–V and energy
+  bands, threshold and on-current against SkyWater's model, and what the
+  calibration changed, with a glossary. `tools/gen_explained.py` computes every
+  number and figure from simulations and result files, and `tests/docs` checks
+  the pages match them.
 
 ### Numerical behavior change: electron/hole continuity
 

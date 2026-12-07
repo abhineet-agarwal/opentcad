@@ -123,6 +123,7 @@ manual and published with GitBook:
 |---|---|
 | Getting started | [Installation](docs/installation.md), [Quickstart](docs/getting_started.md) |
 | Tutorials | [Five tutorials](docs/tutorials/README.md), from a p-n junction to LOCOS, and an [example gallery](docs/tutorials/examples.md) |
+| How it works | [How a transistor works](docs/explained/README.md), explained with a simulated SKY130 transistor's own numbers |
 | User guide | [Concepts](docs/concepts.md), [Simulation files](docs/simulation_files.md), [Sources and provenance](docs/provenance.md), [Device design](docs/design.md), [Process](docs/process.md), [Device physics](docs/device_physics.md), [Visualization](docs/visualization.md), [Assistant](docs/assistant.md), [Process catalog](docs/catalog.md) |
 | API reference | [Every public class and function](docs/api/README.md), generated from the docstrings |
 | Development | [Contributing](docs/contributing.md), [Architecture](docs/architecture.md), [Plugins](docs/plugins.md), [Validation](docs/validation.md), [Releasing](docs/releasing.md) |

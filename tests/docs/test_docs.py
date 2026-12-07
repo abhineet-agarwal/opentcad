@@ -2,6 +2,7 @@
 sidebar, the tutorial code runs, and the API reference matches the code."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 import warnings
@@ -135,3 +136,24 @@ def test_api_reference_is_current():
     stale = [n for n, text in files.items()
              if not (DOCS_DIR / "api" / n).exists() or (DOCS_DIR / "api" / n).read_text() != text]
     assert not stale, f"docs/api is out of date ({stale}); run: python tools/gen_api_docs.py"
+
+
+def test_explanations_match_their_data():
+    """docs/explained/ is rendered from tools/explained/ and data.json, and every
+    figure it shows exists in both themes."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import gen_explained
+    finally:
+        sys.path.pop(0)
+    data = json.loads(gen_explained.DATA.read_text())
+    pages = gen_explained.render_pages(data)
+    out = DOCS_DIR / "explained"
+    stale = [n for n, text in pages.items()
+             if not (out / n).exists() or (out / n).read_text() != text]
+    assert not stale, f"docs/explained is out of date ({stale}); run: python tools/gen_explained.py render"
+    extra = sorted(p.name for p in out.glob("*.md") if p.name not in pages)
+    assert not extra, f"docs/explained has pages with no template: {extra}"
+    images = {m for text in pages.values() for m in re.findall(r'(?:src|srcset)="(images/[^"]+)"', text)}
+    missing = sorted(i for i in images if not (out / i).exists())
+    assert not missing, f"missing figures {missing}; run: python tools/gen_explained.py render"

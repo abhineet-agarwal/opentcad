@@ -164,6 +164,22 @@ also reads on GitHub.
   Google-style docstrings (`Args:`, `Returns:`, `Raises:`), add new public names
   to `PAGES` in `tools/gen_api_docs.py`, and run
   `python tools/gen_api_docs.py` (Python ≥ 3.14).
+- **The "How it works" pages are generated too.** Edit the templates in
+  `tools/explained/`, not `docs/explained/`. `{{ key }}` in a template is a number
+  from `tools/explained/data.json`, and `{% figure name | alt | caption %}` a
+  figure in light and dark. `python tools/gen_explained.py compute` reruns the
+  simulations behind them (about ten minutes); `python tools/gen_explained.py
+  render` redraws the figures and rewrites the pages. Each page:
+  - opens with the question it answers, the reader it is for, what it assumes
+    they have read and what it leaves out;
+  - uses short sentences, and defines a term in bold where it first appears,
+    with a [glossary](explained/glossary.md) entry;
+  - takes every number from a simulation or result file through `data.json`,
+    never typed in;
+  - cites a textbook or paper for each physics claim;
+  - gives every figure alt text that describes it, and a caption that says
+    where each input comes from;
+  - ends with "Where OpenTCAD's results differ".
 - **GitBook blocks** render on GitBook and show as plain text on GitHub. Use them
   sparingly:
   - `{% hint style="info" %}` … `{% endhint %}` for notes; `warning` and `danger`

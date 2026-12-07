@@ -17,6 +17,16 @@
   * [5. LOCOS field isolation](tutorials/05_locos.md)
   * [Example gallery](tutorials/examples.md)
 
+## How it works
+
+* [How it works](explained/README.md)
+  * [Silicon, doping and carriers](explained/silicon-and-carriers.md)
+  * [How the process builds the transistor](explained/building-the-transistor.md)
+  * [The gate: accumulation, depletion and inversion](explained/mos-capacitor.md)
+  * [The transistor turns on](explained/the-transistor.md)
+  * [What the SKY130 calibration changed](explained/calibration.md)
+  * [Glossary](explained/glossary.md)
+
 ## User guide
 
 * [Concepts](concepts.md)
