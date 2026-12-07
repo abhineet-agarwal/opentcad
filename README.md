@@ -1,166 +1,126 @@
 # OpenTCAD
 
-**An open, honest and extensible TCAD framework: semiconductor process and
-device simulation in one Python pipeline.**
+**Open-source process and device simulation for semiconductors, in Python.**
 
-OpenTCAD takes a device from a description of how it is made (layers,
-deposition, etching, oxidation, ion implantation, annealing) to how it
-behaves (I–V, C–V, transient and small-signal response, and maps of the
-potential, carriers and electric field). It is built on mature open
-libraries ([Gmsh](https://gmsh.info), [ViennaLS](https://viennatools.github.io/),
-[DEVSIM](https://devsim.org), [PyVista](https://pyvista.org)) and joins them
-through one data contract, so each stage can be inspected, replaced or extended.
-
-## The vision
-
-Commercial TCAD (Synopsys Sentaurus and its peers) is powerful but closed,
-expensive and hard to reproduce outside the lab that ran it. OpenTCAD aims to be
-the open alternative, built on four commitments:
-
-- **Reproducible.** A whole simulation is a plain-text file (structure, process
-  recipe, mesh, physics, analyses) that anyone can check, rerun and diff. Sweeps
-  are files too.
-- **Honest about what it knows.** Every run lists each number it used and the
-  source its file or code cites for it, and says which have none
-  (`opentcad sources`). Missing information is an error or a question, never a
-  silent default. Physics features land with a quantitative check against an
-  analytic result or a published reference.
-- **Extensible.** New process steps, device analyses, physics models, metrics,
-  materials and dopant tables plug in from outside the core, through the same
-  registries the built-ins use.
-- **Open and local-first.** Apache-2.0. Nothing leaves your machine unless you
-  configure it to. The assistant runs on a local open-weights model, and the
-  process catalog is private by default.
-
-Longer term, the [open materials platform proposal](docs/open_materials_platform.md)
-describes a shared, reviewable catalog of materials, equipment and process
-knowledge, with simulation contracts that state exactly what is supported. Its
-first slice, a [private local catalog](docs/catalog.md), already exists.
-
-## What works today
-
-| Capability | Status | Evidence |
-|---|---|---|
-| 2-D structures, meshing, Poisson + drift–diffusion (DEVSIM) | Working | p-n junction within 5 % of Shockley; MOS-cap regimes; NMOS on/off > 10¹⁰ |
-| Topography: deposit, isotropic/directional etch, selectivity, Deal–Grove oxidation | Working (geometric models) | Oxide thickness within 5 % of Deal–Grove at 1000–1100 °C; LOCOS demo |
-| Doping: Pearson implants (tilt, BF₂, masks), intrinsic and Fair anneal | Working | Tabulated R_p, ΔR_p reproduced to 0.1 %; dose conserved; junction depth mesh-converged |
-| Process → device in one call (`run_recipe`) | Working | Deposited MOS cap C–V matches the layered one within 10 % |
-| Device physics: Klaassen, Canali, Lombardi, SRH, Auger, avalanche, BGN, Fermi–Dirac, fixed charge | Working; avalanche qualitative | Unit and analytic tests per model |
-| Analyses: I–V, C–V, transient, small-signal AC, field snapshots | Working | Equilibrium snapshot matches pn analytics to 1 mV |
-| SKY130 NMOS threshold check | Passes (Phase 2 exit) | Vth +17.7 % (max-gm), +9.6 % (100 nA·W/L) vs SkyWater's model card |
-| Simulation files, CLI, parameter sweeps | Working | Every point checked before running |
-| Provenance of every value a run uses | Working | Each value read from data files and code is listed with its source, the models with their papers, files with SHA-256; 1 shipped value and 1 code constant have no source yet, and OpenTCAD's own nominal values are labelled; both are listed |
-| Device design from specifications (`opentcad design`) | First slice | Bounded search over existing fields of a file; every candidate kept as evidence; a local model can draft plans, which never run by themselves |
-| Plugins (steps, analyses, models, metrics, data) | Working | Entry-point discovery; clashes are errors |
-| GUI with a local open-weights assistant | Working | Drafts are checked, repaired and every assumed value flagged |
-| Private process catalog | First slice | Import, check, pinned export, runsheets |
-| Calibration against PDKs (Phase 3) | In progress | SKY130 at L = 1 µm: Vth, SS and Ion within 10 % of SkyWater's model card (Ion −3.6 %); mobility values effective |
-
-The full record, with numbers and the tests behind them, is in
-[docs/validation.md](docs/validation.md). The roadmap is in [PHASES.md](PHASES.md).
+OpenTCAD takes a device from how it is made (layers, deposition, etching,
+oxidation, ion implantation and annealing) to how it behaves: I–V, C–V,
+transient and small-signal response, and maps of potential, carriers and electric
+field. It works with 2-D cross-sections, joining [Gmsh](https://gmsh.info),
+[ViennaLS](https://viennatools.github.io/), [DEVSIM](https://devsim.org) and
+[PyVista](https://pyvista.org) through a shared mesh and field representation.
 
 ## Quick start
 
+Requires Python 3.10 or newer on Linux or macOS. Install from source:
+
 ```bash
-git clone https://github.com/abhineet-agarwal/opentcad.git && cd opentcad
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"                 # core: geometry, doping, device solver
-pip install -e ".[topography]"          # optional: ViennaLS for deposit / etch / oxidize
-pip install -e ".[gui]"                 # optional: Streamlit + Plotly GUI
+git clone https://github.com/abhineet-agarwal/opentcad.git
+cd opentcad
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
 
-opentcad check examples/decks/nmos_implanted.yaml     # validate a simulation file
-opentcad run   examples/decks/nmos_implanted.yaml     # run it → results JSON (+ field .vtu)
-opentcad sweep examples/decks/nmos_tox_sweep.yaml     # Vth and Id vs oxide → table.csv
-opentcad design run examples/design/pn_current.yaml -o out/   # doping that meets a current target
-streamlit run opentcad/gui/app.py                     # GUI; "assistant" page in the sidebar
+opentcad check examples/decks/pn_diode.yaml
+opentcad run examples/decks/pn_diode.yaml
 ```
 
-Or from Python:
+The diode example writes an I–V curve to `examples/decks/pn_diode.results.json`
+and equilibrium fields to a `.vtu` file for ParaView or PyVista. To inspect the
+parameters and sources recorded for the run:
 
-```python
-from opentcad.geometry.formats import Material
-from opentcad.geometry.structure import Structure
-from opentcad.device.solver import DeviceSolver
-from opentcad.materials.database import load_material
-
-diode = (Structure(width_um=1.0, name="pn")
-         .add_substrate("p", 0.5, Material.SI, doping_Na=1e17)
-         .add_layer("n", 0.5, Material.SI, doping_Nd=1e17)
-         .add_contact("anode", 0.0, 1.0, "p", surface="bottom")
-         .add_contact("cathode", 0.0, 1.0, "n", surface="top"))
-solver = DeviceSolver(diode.to_meshfield(mesh_size_um=0.05), {"Silicon": load_material("Si")})
-V, I = solver.iv_sweep("anode", "cathode", v_start=0.0, v_end=0.7, v_step=0.05)
+```bash
+opentcad sources examples/decks/pn_diode.results.json
+opentcad sources examples/decks/pn_diode.results.json --missing
 ```
 
-The [quickstart](docs/getting_started.md) runs this diode three ways, and the
-[tutorials](docs/tutorials/README.md) go from it to an implanted NMOS and a LOCOS
-isolation flow.
+Optional extras are `topography` for ViennaLS process steps, `gui` for the browser
+interface and interactive plots, and `dev` for tests and linters. For example,
+`pip install -e ".[topography,gui]"` installs both topography and GUI support.
+See [Installation](docs/installation.md) for details and the
+[Quickstart](docs/getting_started.md) to run the same diode from Python or the GUI.
+
+## What it does
+
+- **Process:** conformal deposition, masked isotropic and directional etching,
+  per-material selectivity, Deal–Grove oxidation and LOCOS; Pearson-profile ion
+  implants with tilt and mask edges; intrinsic and Fair diffusion.
+- **Device:** Poisson and drift–diffusion with mobility, recombination,
+  bandgap narrowing and Fermi–Dirac models, Schottky contacts and fixed oxide
+  charge. Analyses include I–V, C–V, transient, small-signal AC and field snapshots.
+- **Workflow:** checked YAML or JSON simulation files, parameter sweeps and a
+  bounded design search over existing input fields. Plugins can add process
+  steps, analyses, models, metrics and data. The GUI includes a drafting assistant
+  using a local open-weights model; a private process catalog stores process data.
+
+Runs record the parameter values read from data files and code, their cited
+sources, model references, file hashes and code version. Values without a source
+are reported, and OpenTCAD's own nominal values are labelled. The
+[provenance guide](docs/provenance.md) explains what the record covers.
 
 ## How it fits together
 
-```
- Structure (layers, regions, contacts) ──┐
-                                          ├─ run_recipe ──► MeshField ──► DeviceSolver ──► I–V, C–V, AC,
- Recipe (deposit, etch, oxidize,         │   topography     (materials,     (DEVSIM:        transient,
-         implant, anneal, plugins…) ─────┘   + meshing      doping, species, Poisson + DD)  field maps
-                                             + doping        contacts,
-                                                             provenance)
- Simulation file (YAML) = Structure + Recipe + mesh + physics + analyses  →  opentcad check / run / sweep / design
+```text
+Structure ──┐
+            ├── run_recipe ──► MeshField ──► DeviceSolver ──► curves and fields
+Recipe ─────┘
 ```
 
-Every module boundary passes a **`MeshField`**: a triangle mesh with per-cell
-materials, per-node doping (and per-species concentrations), named contacts and a
-process history. Units are fixed everywhere: µm, cm⁻³, K, eV, V.
-[docs/architecture.md](docs/architecture.md) covers the design and the extension
-points.
+`Structure` describes the starting cross-section; `Recipe` lists the process
+steps. `run_recipe` applies those steps and produces a `MeshField`: a triangle
+mesh with materials, doping, named contacts and process history. `DeviceSolver`
+passes it to DEVSIM for the electrical solve. A simulation file records the
+structure, recipe, mesh settings, physics and analyses together.
+
+Lengths use µm and concentrations use cm⁻³. Electrical results are per unit
+width out of the plane (A/cm and F/cm). See [Concepts](docs/concepts.md) for the
+data model and units, and [Architecture](docs/architecture.md) for extension points.
+
+## Status and validation
+
+OpenTCAD is pre-release (`0.1.0.dev0`). Tests compare process and device models
+with analytic results and published references; the
+[validation record](docs/validation.md) gives the checks and their limits.
+
+PDK calibration is in progress. The SKY130 comparison uses a 1 µm NMOS at 300 K
+and a compact model as its reference. Its fitted mobility parameters are
+effective values; it is not a calibration against measured silicon. Topography
+models have not been checked against measured profiles, and avalanche breakdown
+is qualitative. See the [roadmap](PHASES.md) for ongoing work.
 
 ## Documentation
 
-The documentation is in [`docs/`](docs/README.md), laid out as a standard library
-manual and published with GitBook:
+The [manual](docs/README.md) is maintained in `docs/` for GitBook.
 
-| Section | Pages |
-|---|---|
-| Getting started | [Installation](docs/installation.md), [Quickstart](docs/getting_started.md) |
-| Tutorials | [Five tutorials](docs/tutorials/README.md), from a p-n junction to LOCOS, and an [example gallery](docs/tutorials/examples.md) |
-| How it works | [How a transistor works](docs/explained/README.md), explained with a simulated SKY130 transistor's own numbers |
-| User guide | [Concepts](docs/concepts.md), [Simulation files](docs/simulation_files.md), [Sources and provenance](docs/provenance.md), [Device design](docs/design.md), [Process](docs/process.md), [Device physics](docs/device_physics.md), [Visualization](docs/visualization.md), [Assistant](docs/assistant.md), [Process catalog](docs/catalog.md) |
-| API reference | [Every public class and function](docs/api/README.md), generated from the docstrings |
-| Development | [Contributing](docs/contributing.md), [Architecture](docs/architecture.md), [Plugins](docs/plugins.md), [Validation](docs/validation.md), [Releasing](docs/releasing.md) |
-
-## Contributing
-
-OpenTCAD is meant to be continued by others: new materials with citations, physics
-models with tests, process steps, analyses, examples, documentation and
-calibration data are all welcome. Read the [contributing guide](docs/contributing.md) first. It
-covers the development setup, the ground rules (units, the MeshField contract, no
-silent defaults, evidence for physics), how to add each kind of extension, and a
-list of open problems that make good starting points.
+- [Tutorials](docs/tutorials/README.md), [examples](docs/tutorials/examples.md)
+  and [how a transistor works](docs/explained/README.md).
+- [Simulation files](docs/simulation_files.md), [device design](docs/design.md),
+  [process simulation](docs/process.md) and [device physics](docs/device_physics.md).
+- [API reference](docs/api/README.md), [plugins](docs/plugins.md),
+  [assistant](docs/assistant.md) and [process catalog](docs/catalog.md).
 
 ## Applications
 
-[`examples/microrobot/`](examples/microrobot/README.md) is a separate application
-built on OpenTCAD: a PV-powered microrobot controller study combining conceptual
-device physics, paper-derived terminal fits, SKY130 circuit blocks and physical
-verification of a bias macro. Its scope, evidence and limits are documented there.
-The [executed notebook](submission.ipynb) embeds the full demonstration, and its
-[scope and limitations](examples/microrobot/SUBMISSION_STATUS.md) record what
-remains unresolved.
-The reusable pieces it needed (optical generation and compact PV models) live in
-the core ([docs/optical_generation.md](docs/optical_generation.md),
-[docs/photovoltaic_compact.md](docs/photovoltaic_compact.md)).
+The [microrobot controller study](examples/microrobot/README.md) combines
+conceptual TCAD photovoltaics, paper-derived terminal fits, SKY130 circuit blocks
+and actuator models. Its [executed notebook](submission.ipynb) and
+[scope and limitations](examples/microrobot/SUBMISSION_STATUS.md) document the
+evidence, including unresolved transistor-coupled startup. Application designs
+and evidence live under `examples/microrobot`; reusable physics stays in
+`opentcad`.
 
-## License
+## Contributing
 
-Apache License 2.0; see [LICENSE](LICENSE). OpenTCAD uses several open projects,
-each under its own license:
-- Gmsh: GPL v2 with a linking exception.
-- DEVSIM: Apache 2.0.
-- PyVista: MIT.
-- ViennaLS: its current wheels (5.8.3, 5.9.0) ship a GPL v3 license file. That's
-  why ViennaLS is an optional extra, needed only for topography steps.
+Contributions can include materials with citations, models with validation,
+process steps, analyses, examples, documentation and calibration data. The
+[contributing guide](docs/contributing.md) covers development setup, conventions
+and extension points.
 
-## Citation
+## License and citation
 
-If you use OpenTCAD in academic work, please cite this repository and the
-upstream tools it builds on (DEVSIM, Gmsh, ViennaLS).
+OpenTCAD is [Apache-2.0 licensed](LICENSE). Dependencies have their own licenses.
+ViennaLS is optional; its 5.8.3 and 5.9.0 wheels ship a GPL v3 license file. See
+[Installation](docs/installation.md#optional-extras) before distributing an
+environment that includes it.
+
+If you use OpenTCAD in academic work, cite this repository and the upstream tools
+used in your work, including DEVSIM, Gmsh and ViennaLS where applicable.
