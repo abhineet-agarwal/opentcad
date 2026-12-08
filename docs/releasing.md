@@ -4,10 +4,10 @@ OpenTCAD builds as a standard wheel and source package. Publishing is a
 maintainer step that needs your PyPI account; nothing in the repo uploads
 automatically.
 
-## Checked on 2026-11-06 (version 0.1.0.dev0)
+## Checked on 2026-12-08 (version 0.1.0)
 
-- `python -m build` produces `opentcad-0.1.0.dev0-py3-none-any.whl` (72
-  files) and an sdist. Both pass `twine check`.
+- `python -m build` in a clean clone produces `opentcad-0.1.0-py3-none-any.whl`
+  (91 files) and `opentcad-0.1.0.tar.gz`. Both pass `twine check`.
 - **Wheel contents:** the package, its data tables (materials,
   implant/diffusion) and the example simulation files under
   `opentcad/_examples/decks/`, which are also the assistant's templates
@@ -15,28 +15,28 @@ automatically.
   `opentcad` command.
 - **Dependencies:** numpy, scipy, pyvista, pydantic, gmsh, devsim,
   matplotlib, pyyaml. The extras are `topography` (ViennaLS, whose current
-  wheels are GPL v3, so it's kept optional), `gui` (streamlit, plotly) and
-  `dev`.
-- **Clean install check:** a fresh Python 3.14 venv with only the wheel, so
-  no ViennaLS.
-  - `opentcad check` and `opentcad run` work on the packaged examples.
-  - The diode current matches the source tree.
-  - The NMOS example runs (its recipe is doping-only).
-- **Tests from the sdist against that install:** 287 passed, 12 skipped
-  (topography tests skip without ViennaLS, Plotly tests without the `gui`
-  extra), 0 failed, slow tests excluded. `tests/integration` is left out of
-  the sdist because it exercises the microrobot application in `examples/`,
-  which isn't part of the library.
+  wheels are GPL v3, so it's kept optional), `gui` (streamlit, plotly), `mcp`
+  (the MCP Python SDK 2, for `opentcad mcp`) and `dev`.
+- **The project page:** the README's links are absolute GitHub URLs, so they
+  work on PyPI.
+- **Clean install check:** a fresh Python 3.14 venv with only the wheel and its
+  `mcp` extra, so no ViennaLS.
+  - `opentcad check` works on the packaged NMOS example, and
+    `opentcad run --json` on the diode, whose current matches the source tree.
+  - `opentcad schema --text` prints the reference.
+  - An MCP session over stdio against the installed `opentcad mcp` lists 15
+    tools, checks and runs the diode, computes a metric, returns a plot and
+    lists the values without a published source.
+- **The source tree's tests:** 700 passed, 1 skipped.
 - The name `opentcad` had no distribution on PyPI.
 
-## Before the first upload
+## Before an upload
 
-- README links are relative (`examples/…`, `docs/…`). They work on GitHub
-  but will 404 on the PyPI project page. Make them absolute GitHub URLs, or
-  rewrite them at build time.
-- Pick the version (`project.version` in `pyproject.toml`; PEP 440, e.g.
-  `0.1.0`).
-- Check again that the name is free, and decide who owns the PyPI project.
+- Set the version (`project.version` in `pyproject.toml` and `__version__` in
+  `opentcad/__init__.py`; PEP 440). A final version such as `0.1.0` is what
+  `pip install opentcad` picks; pre-releases (`0.2.0a1`, `.dev0`) need `--pre`.
+- Build from a clean clone: untracked files in `docs/` would otherwise go into
+  the sdist.
 
 ## Steps
 
