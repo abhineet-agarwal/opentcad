@@ -55,6 +55,10 @@ gui = [
     "streamlit>=1.30",
     "plotly>=5.20",
 ]
+# `opentcad mcp`: serve OpenTCAD to AI agents over the Model Context Protocol.
+mcp = [
+    "mcp>=2",
+]
 # Level-set topography (deposit / etch / oxidize). Kept optional: the
 # current ViennaLS wheels ship a GPL v3 license; doping and device
 # simulation do not need it.

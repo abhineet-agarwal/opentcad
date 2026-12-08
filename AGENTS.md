@@ -1,5 +1,12 @@
 # Agent workflow
 
+**Asked to use OpenTCAD rather than change it?** To simulate a device, read
+[`llms.txt`](llms.txt) and [docs/agents.md](docs/agents.md). Connect the MCP
+server (`opentcad mcp`), or work from the command line with
+`opentcad schema --text`, `opentcad check FILE --json` and
+`opentcad run FILE --json`. The rest of this file is the repository owner's
+workflow for developing OpenTCAD itself.
+
 The repository owner requests Astra orchestration with Sol execution.
 
 - Use `gpt-6-astra` for task decomposition, architecture, delegation, evidence

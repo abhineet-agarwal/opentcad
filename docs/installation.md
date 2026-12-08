@@ -49,6 +49,7 @@ Then read the [contributing guide](contributing.md).
 |---|---|---|
 | `topography` | ViennaLS | `deposit`, `etch` and `oxidize` steps |
 | `gui` | Streamlit, Plotly | The browser GUI and interactive figures (`opentcad.viz.interactive`) |
+| `mcp` | MCP Python SDK 2 | `opentcad mcp`: OpenTCAD as tools for AI agents ([Agents and MCP](agents.md)) |
 | `dev` | pytest, ruff, mypy | Running the tests and linters |
 
 Without an extra, everything else keeps working. A topography step without

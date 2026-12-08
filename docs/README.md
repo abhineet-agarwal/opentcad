@@ -34,6 +34,7 @@ V, I = solver.iv_sweep("anode", "cathode", v_start=0.0, v_end=0.7, v_step=0.05)
 | Learn by building devices | [Tutorials](tutorials/README.md) |
 | Understand how a transistor works, with a simulated SKY130 one | [How it works](explained/README.md) |
 | Understand the building blocks | [Concepts](concepts.md) |
+| Drive it from an AI agent or a program | [Agents and MCP](agents.md) |
 | Look up a class or function | [API reference](api/README.md) |
 | Contribute | [Contributing](contributing.md) |
 

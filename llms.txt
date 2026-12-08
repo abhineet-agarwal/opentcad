@@ -1,0 +1,55 @@
+# OpenTCAD
+
+> Open-source semiconductor process and device simulation (TCAD) in Python. A
+> whole simulation, from structure and process recipe to I-V and C-V, is one
+> YAML file that can be checked before it runs. It can be driven from the
+> command line with JSON output, from Python, or as MCP tools (`opentcad mcp`).
+
+OpenTCAD isn't on PyPI: install it with
+`pip install "opentcad[mcp] @ git+https://github.com/abhineet-agarwal/opentcad.git"`, or `pip install -e ".[mcp]"` in a checkout. For agents, use the MCP server: `claude mcp add opentcad -- opentcad mcp`,
+or `{"mcpServers": {"opentcad": {"command": "opentcad", "args": ["mcp"]}}}` in
+other clients.
+
+The workflow:
+1. `opentcad schema --text` (MCP tool `reference`) gives units, materials,
+   process steps, implant species, models and analyses.
+2. Start from an example (`examples/decks/pn_diode.yaml`, `nmos_implanted.yaml`;
+   MCP `get_example`).
+3. `opentcad check FILE --json` (MCP `check`) lists every problem with its field
+   path and the values allowed. Fix and repeat until `"ok": true`.
+4. `opentcad run FILE --json` (MCP `run`, then `job_status`) writes
+   `FILE.results.json`.
+5. Read the results with MCP `results` and `metric` (vth_max_gm, value_at, ...),
+   or draw them with `plot`.
+6. Check where material values came from with `opentcad sources --missing`
+   (MCP `sources`).
+
+Units: lengths µm (1 nm = 0.001), doping cm^-3, implant energy keV, dose cm^-2,
+process temperatures °C, times s, device temperature K, voltages V. Results are
+per cm of device width: currents A/cm, capacitances F/cm.
+
+Geometry: x runs from 0 to width_um and y from bottom to top. Layers are listed
+bottom first, the substrate first. A contact on an insulator is a gate.
+OpenTCAD solves Poisson and drift-diffusion. It has no tunnelling through
+insulators, ferroelectrics, phase change or magnetism.
+
+## Docs
+
+- [Agents and MCP](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/agents.md): the CLI's JSON output, the MCP tools, jobs and units
+- [Simulation files](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/simulation_files.md): the file format, sweeps and the `opentcad` command
+- [Quickstart](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/getting_started.md): a p-n diode from Python, the CLI or the GUI
+- [Device physics](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/device_physics.md): models, contacts and materials
+- [Process simulation](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/process.md): deposit, etch, oxidize, implant, anneal
+- [Sources and provenance](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/provenance.md): what each run records about its values
+- [How it works](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/explained/README.md): how a transistor works, with a simulated SKY130 one
+
+## Examples
+
+- [pn_diode.yaml](https://github.com/abhineet-agarwal/opentcad/blob/main/examples/decks/pn_diode.yaml): a p-n diode and its forward I-V
+- [nmos_implanted.yaml](https://github.com/abhineet-agarwal/opentcad/blob/main/examples/decks/nmos_implanted.yaml): an NMOS built by implants and an anneal, with Id-Vg
+- [nmos_tox_sweep.yaml](https://github.com/abhineet-agarwal/opentcad/blob/main/examples/decks/nmos_tox_sweep.yaml): a sweep of its oxide thickness
+
+## Optional
+
+- [Python API reference](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/api/README.md)
+- [Writing plugins](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/plugins.md): new process steps, analyses, models and metrics

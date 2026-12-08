@@ -4,7 +4,7 @@ Loading, checking, running and saving simulation files; parameter sweeps.
 
 For an introduction, see the [user guide](../simulation_files.md). This page is generated from the docstrings by `tools/gen_api_docs.py`.
 
-Import from `opentcad.io`: `load_deck`, `run_deck`, `save_deck`, `dumps_deck`, `deck_from_dict`, `Deck`, `DeckResult`, `DeckError`, `load_sweep`, `run_sweep`, `Sweep`, `SweepResult`.
+Import from `opentcad.io`: `load_deck`, `run_deck`, `save_deck`, `dumps_deck`, `deck_from_dict`, `Deck`, `DeckResult`, `DeckError`, `load_sweep`, `run_sweep`, `Sweep`, `SweepResult`, `deck_json_schema`, `reference_sheet`.
 
 ## load_deck
 
@@ -193,6 +193,25 @@ SweepResult.table() -> list[dict]
 ```
 
 The rows of ``table.csv``: each point's varied values and metrics.
+
+## deck_json_schema
+
+```python
+opentcad.io.deck_json_schema() -> dict
+```
+
+JSON Schema of a simulation file built from the registries: only the
+keys, step names, materials, models and analysis arguments that exist.
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/schema.py#L131)
+
+## reference_sheet
+
+```python
+opentcad.io.reference_sheet() -> str
+```
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/schema.py#L221)
 
 Import from `opentcad.io.deck`: `example_decks_dir`.
 

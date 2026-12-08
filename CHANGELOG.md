@@ -64,6 +64,21 @@
 
 ### Added
 
+- **Agent interface.** OpenTCAD can be driven by AI agents and other programs.
+  - `opentcad mcp` serves it over the Model Context Protocol (extra: `mcp`, MCP
+    Python SDK 2). Its tools cover the reference, schema and capabilities, the
+    examples, `check`, background `run` and `sweep` jobs, `results`, `metric`,
+    `sources` and `plot`.
+  - `check`, `run`, `sweep`, `sources`, `plugins` and `plot` take `--json`.
+    `opentcad schema` prints the simulation-file JSON Schema, or with `--text`
+    a reference sheet. The new `opentcad plot` draws a results file's curves.
+  - `opentcad.agent` holds the same functions for Python. A failed run reports
+    the analysis it failed in, with a hint for known errors such as a solver
+    convergence failure.
+  - Results files now record each analysis's type (`analysis_types`).
+  - `deck_json_schema` and `reference_sheet` moved to `opentcad.io.schema`
+    (`opentcad.assist.prompt` re-exports them).
+  - `docs/agents.md` and `llms.txt` describe it for agents.
 - **Provenance** (`opentcad.provenance`). Every run records each value it
   read from data files and code, with the source the file or code cites.
   That covers material parameters, implant moments, diffusivities, oxidation

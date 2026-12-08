@@ -11,8 +11,14 @@ opentcad run   deck.yaml -o out.json --vtu mesh.vtu      # also save the final M
 opentcad sweep examples/decks/nmos_tox_sweep.yaml        # parameter sweep → table.csv
 opentcad sources nmos_implanted.results.json             # every value the run used, with its source
 opentcad plugins                                         # what steps/analyses/models exist
+opentcad schema [--text]                                 # the file format: JSON Schema, or a text reference
+opentcad plot nmos_implanted.results.json                # the results' curves as a PNG
 opentcad design run examples/design/pn_current.yaml -o out/   # search doping for a target
 ```
+
+`check`, `run`, `sweep`, `sources`, `plugins` and `plot` take `--json` and print
+one JSON object on stdout, for programs and AI agents. `opentcad mcp` serves the
+same as MCP tools: see [Agents and MCP](agents.md).
 
 `python -m opentcad ...` works the same; `pip install -e .` installs the
 `opentcad` command. `opentcad design` has its own page:

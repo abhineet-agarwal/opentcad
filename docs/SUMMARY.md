@@ -31,6 +31,7 @@
 
 * [Concepts](concepts.md)
 * [Simulation files and the CLI](simulation_files.md)
+* [Agents and MCP](agents.md)
 * [Sources and provenance](provenance.md)
 * [Device design from specifications](design.md)
 * [Process simulation](process.md)
@@ -53,6 +54,7 @@
   * [Materials](api/materials.md)
   * [Calibration](api/calibrate.md)
   * [Simulation files and sweeps](api/io.md)
+  * [Agent interface](api/agent.md)
   * [Provenance](api/provenance.md)
   * [Device design](api/design.md)
   * [Plugin registries](api/plugins.md)
