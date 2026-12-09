@@ -99,7 +99,7 @@ data model and units, and [Architecture](https://github.com/abhineet-agarwal/ope
 
 ## Status and validation
 
-OpenTCAD is pre-release (`0.1.0.dev0`). Tests compare process and device models
+OpenTCAD is at version 0.1.0, its first. Tests compare process and device models
 with analytic results and published references; the
 [validation record](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/validation.md) gives the checks and their limits.
 

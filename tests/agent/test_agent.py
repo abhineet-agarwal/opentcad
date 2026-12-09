@@ -53,6 +53,13 @@ def test_check_names_the_field_and_the_allowed_values():
     assert "Silcon" in problem["message"] and "'Si'" in problem["message"]
 
 
+def test_a_bad_substrate_does_not_fail_the_layers_above_it():
+    two = ("structure: {width_um: 1, layers: [{name: a, thickness_um: 0.5, material: Silcon},"
+           " {name: b, thickness_um: 0.1, material: SiO2}]}")
+    (problem,) = agent.check(text=two)["problems"]
+    assert problem["path"] == "structure.layers[0].material"
+
+
 def test_check_summarizes_simulation_and_sweep_files():
     sim = agent.check(EXAMPLES / "nmos_implanted.yaml")
     assert sim["ok"] and sim["kind"] == "simulation"

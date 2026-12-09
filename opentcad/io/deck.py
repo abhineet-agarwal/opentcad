@@ -318,6 +318,8 @@ def _structure_from_dict(d, name, probs) -> Optional[Structure]:
                 _get(ld, "doping_Nd", float, p, probs, 0.0)]
         if any(v is _BAD for v in vals):
             continue
+        if i > 0 and not struct.layers:
+            continue    # the substrate has its own problem; this layer's fields are fine
         add = struct.add_substrate if i == 0 else struct.add_layer
         try:
             add(*vals)
