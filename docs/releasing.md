@@ -7,8 +7,7 @@ maintainer step that needs your PyPI account.
 **The package is `opentcad-hub` on PyPI.** Since 2026-12-24, [`opentcad` there](https://pypi.org/project/opentcad/) is
 another author's project, and PyPI doesn't transfer names between active projects. Only
 the PyPI name differs: users run `pip install opentcad-hub`, then `import opentcad` and the
-`opentcad` command. `opentcad-hub` had no page on PyPI on 2026-12-29, but PyPI only confirms
-a name at the first upload.
+`opentcad` command.
 {% endhint %}
 
 ## Checked on 2026-12-08 (version 0.1.0)
@@ -48,7 +47,7 @@ a name at the first upload.
 ## Automatic releases
 
 `.github/workflows/release.yml` publishes when a version tag is pushed, without a stored
-token. Set it up once:
+token. Version 0.1.0 went out this way on 2026-12-29. The setup, done once:
 
 1. On PyPI, open *Your projects → Publishing* and add a pending trusted publisher: the
    project name `opentcad-hub`, owner `abhineet-agarwal`, repository `opentcad`, workflow
@@ -56,13 +55,15 @@ token. Set it up once:
 2. On GitHub, open *Settings → Environments*, create `pypi`, and add yourself as a
    required reviewer. Each release then waits for your approval.
 
-To release, set the version, commit, and push a tag that matches it:
+To release, set the version, date the changelog, and check the README: it becomes the
+PyPI page and can't be changed for that version. Commit, push a tag that matches the version,
+and approve the run on GitHub. A version can't be uploaded twice.
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-The workflow hasn't run yet; use the manual steps if it fails.
+If it fails, use the manual steps.
 
 ## Steps by hand
 

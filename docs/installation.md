@@ -3,14 +3,25 @@
 OpenTCAD needs **Python 3.10 or newer** on Linux or macOS. Its numerical
 dependencies (DEVSIM, Gmsh, PyVista, NumPy, SciPy) install as binary wheels.
 
-OpenTCAD's package name for PyPI is **`opentcad-hub`**; the import and the command are
-`opentcad`. It isn't uploaded yet, so install it from source.
+Install it from [PyPI](https://pypi.org/project/opentcad-hub/). The package is called **`opentcad-hub`**; the
+import and the command are `opentcad`.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install opentcad-hub                       # the core
+pip install "opentcad-hub[topography,gui]"     # with optional extras, listed below
+```
 
 {% hint style="warning" %}
 **Don't use `pip install opentcad`.** The [`opentcad` package on PyPI](https://pypi.org/project/opentcad/) is a
 different project with the same name, by another author. Don't install both in one
 environment: both are imported as `opentcad`, so one overwrites the other.
 {% endhint %}
+
+## From source
+
+For the latest code, all the examples and the tests:
 
 {% tabs %}
 {% tab title="Core" %}

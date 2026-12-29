@@ -52,17 +52,16 @@ know:
 
 Without any of the above, telling a model to "use OpenTCAD" doesn't work by
 itself. OpenTCAD is new, so a model is unlikely to know its file format, and it
-isn't on PyPI yet (it will be `opentcad-hub`). Worse, `pip install opentcad` installs [a different
+is on PyPI as `opentcad-hub`. `pip install opentcad` installs [a different
 project](https://pypi.org/project/opentcad/) with the same name, so the model may end up running another
 simulator. Give the model the repository link or `llms.txt`, or connect the MCP server.
 
 ## Connect an agent
 
-Install OpenTCAD with its `mcp` extra (the MCP Python SDK, version 2). OpenTCAD
-isn't on PyPI yet, so install it from GitHub, or from a checkout:
+Install OpenTCAD with its `mcp` extra (the MCP Python SDK, version 2):
 
 ```bash
-pip install "opentcad-hub[mcp] @ git+https://github.com/abhineet-agarwal/opentcad.git"
+pip install "opentcad-hub[mcp]"
 # or, in a checkout of the repository:
 pip install -e ".[mcp]"
 ```

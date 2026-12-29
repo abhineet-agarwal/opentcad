@@ -211,7 +211,8 @@ open-weights model (opentcad.assist, gui/pages/assistant.py,
 docs/assistant.md) and Plotly figures (opentcad.viz) ✓. Documentation ✓
 (a GitBook manual in docs/: tutorials, user guide, contributor guide and an
 API reference generated from the docstrings by tools/gen_api_docs.py; checked
-by tests/docs). Next: GDS import, the first PyPI upload. Packaging ready ✓ (clean
+by tests/docs). On PyPI as
+`opentcad-hub` since 2026-12-29 (0.1.0) ✓. Next: GDS import. Packaging ready ✓ (clean
 wheel install passes its tests; docs/releasing.md). Solution-field maps ✓
 (DeviceSolver.snapshot, `fields` analysis). Device design from
 specifications, first slice ✓ (opentcad.design, `opentcad design check | run |
