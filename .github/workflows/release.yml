@@ -1,0 +1,52 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds the package and publishes it on PyPI. No token is
+# stored: PyPI trusts this workflow once it is registered there (docs/releasing.md).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: The tag must match the version in pyproject.toml
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$version" = "$GITHUB_REF_NAME"
+      - run: pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Install the wheel on its own and check the examples
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa libgl1 libxrender1 libxcursor1 libxft2 \
+            libxinerama1 libfontconfig1 libopenblas-dev liblapack-dev
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install dist/*.whl
+          cp examples/decks/pn_diode.yaml /tmp/ && cd /tmp
+          /tmp/clean/bin/opentcad check pn_diode.yaml
+          /tmp/clean/bin/opentcad run pn_diode.yaml --json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi            # add yourself as a required reviewer, to approve each release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

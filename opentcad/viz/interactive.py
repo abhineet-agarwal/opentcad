@@ -397,7 +397,7 @@ def iv_figures(v: Sequence[float], i: Sequence[float], *, theme: str = "light",
         y = np.abs(i) if log else i
         fig = go.Figure(go.Scatter(
             x=v, y=y, mode="lines", line=dict(color=color, width=2),
-            name=y_label, hovertemplate=f"%{{x:.3f}} V · %{{y:.3e}}<extra></extra>"))
+            name=y_label, hovertemplate="%{x:.3f} V · %{y:.3e}<extra></extra>"))
         if vth is not None:
             fig.add_vline(x=vth, line=dict(color=ink["secondary"], width=1, dash="dot"),
                           annotation_text=f"Vth {vth:.3f} V",

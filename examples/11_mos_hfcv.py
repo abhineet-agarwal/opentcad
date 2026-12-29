@@ -74,10 +74,10 @@ def main():
     fig, ax = plt.subplots(1, 1, figsize=(6, 4))
     ax.plot(Vg_sweep, C_hf * 1e12, "o-", label=f"C_hf @ {freq:.0e} Hz")
     ax.axhline(Cox_per_cm * 1e12, ls="--", color="k", alpha=0.4,
-                label=f"C_ox (parallel plate)")
+                label="C_ox (parallel plate)")
     ax.set_xlabel("V_g (V)")
     ax.set_ylabel("Capacitance (pF/cm)")
-    ax.set_title(f"MOS-cap HF CV (p-sub, 1e17, t_ox = 10 nm)")
+    ax.set_title("MOS-cap HF CV (p-sub, 1e17, t_ox = 10 nm)")
     ax.grid(True, alpha=0.3)
     ax.legend()
     fig.tight_layout()

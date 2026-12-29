@@ -13,8 +13,7 @@ Tests for Lombardi surface mobility.
 import numpy as np
 import pytest
 from opentcad.device.physics import PhysicsConfig
-from opentcad.device.models import (ConstantMobility, Klaassen, Canali,
-                                    Lombardi)
+from opentcad.device.models import (ConstantMobility, Klaassen, Lombardi)
 from opentcad.device.solver import DeviceSolver
 from opentcad.geometry.formats import Material
 from opentcad.geometry.structure import Structure
@@ -119,7 +118,7 @@ def test_lombardi_reduces_nmos_ion_vs_klaassen():
     Id_lb = _nmos_id_at_vgs(
         PhysicsConfig(mobility=Lombardi(base=Klaassen())), Vgs=1.2, Vds=0.05)
 
-    print(f"\n  NMOS Ion at Vgs=1.2V, Vds=50mV:")
+    print("\n  NMOS Ion at Vgs=1.2V, Vds=50mV:")
     print(f"    Klaassen only:     {Id_kl:.3e} A/cm")
     print(f"    Lombardi(Klaassen): {Id_lb:.3e} A/cm")
     print(f"    ratio: {Id_lb / Id_kl:.3f}")

@@ -1,6 +1,5 @@
 """Tests for doping field interpolation. Key criterion: junction depth within 5%."""
 import numpy as np
-import pytest
 from opentcad.bridge.field_interpolator import (
     _find_junction_nodes, _points_near_set, interpolate_doping_field)
 

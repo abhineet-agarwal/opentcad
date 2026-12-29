@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field as _field
-from typing import Optional
 
 import numpy as np
 

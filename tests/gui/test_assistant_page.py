@@ -2,7 +2,6 @@
 The assistant page, run headless with Streamlit's AppTest and a scripted
 model. Needs streamlit (the ``gui`` extra); skipped otherwise.
 """
-import json
 from pathlib import Path
 
 import pytest

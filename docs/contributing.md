@@ -213,5 +213,7 @@ also reads on GitHub.
 - Open an issue first for large changes, so the approach can be agreed.
 - Keep a change focused, with tests, docs and (if results can change) a changelog
   entry.
-- Run `pytest tests -q -m "not slow"` and `ruff check opentcad`.
+- Run `pytest tests -q -m "not slow"` and `ruff check .`. GitHub runs both on every push
+  and pull request (`.github/workflows/tests.yml`), except `tests/integration`,
+  which needs the SKY130 PDK. The slow tests run weekly.
 - In the description, say what you checked and what you didn't.

@@ -6,7 +6,7 @@ just to inspect them, and so the plotting code is unit-testable.
 """
 from __future__ import annotations
 
-from typing import Iterable, List, Tuple
+from typing import List, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np

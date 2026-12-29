@@ -22,7 +22,7 @@ import math
 
 import pytest
 
-from opentcad.device.models import Boltzmann, FermiDirac, JoyceDixon
+from opentcad.device.models import JoyceDixon
 
 
 # Analytic cross-check values (kT/q = 25.85 mV, Si N_c = 2.86e19,

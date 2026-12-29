@@ -20,7 +20,6 @@ tabs doesn't re-run the whole pipeline.
 from __future__ import annotations
 
 import io
-from dataclasses import asdict
 
 import numpy as np
 import streamlit as st
@@ -36,8 +35,8 @@ from opentcad.materials.database import load_material
 from opentcad.provenance import recording
 from opentcad.gui.sources_view import show_sources
 from opentcad.process.topography import (
-    Recipe, extract_surface_polyline,
-    initial_state_from_structure, simulate, topography_to_meshfield,
+    extract_surface_polyline,
+    initial_state_from_structure, topography_to_meshfield,
 )
 from opentcad.process.topography.simulator import (
     _apply_deposit, _apply_etch, _apply_oxidize,

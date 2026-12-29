@@ -94,7 +94,7 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
     axes[0].semilogy(yi, np.maximum(Ndi, 1e8), label="intrinsic")
     axes[0].semilogy(yf, np.maximum(Ndf, 1e8), label="Fair")
-    axes[0].axhline(n_i_T, ls=":", color="k", alpha=0.4, label=f"n_i(T)")
+    axes[0].axhline(n_i_T, ls=":", color="k", alpha=0.4, label="n_i(T)")
     axes[0].set_xlabel("y (um)"); axes[0].set_ylabel("Nd (cm^-3)")
     axes[0].set_title(f"P profile after {T_C:.0f}°C / {t_s:.0f} s")
     axes[0].set_ylim(1e14, 2e20)

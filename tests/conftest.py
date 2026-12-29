@@ -1,5 +1,4 @@
 """Shared pytest fixtures for OpenTCAD tests."""
-import numpy as np
 import pytest
 
 def pytest_configure(config):

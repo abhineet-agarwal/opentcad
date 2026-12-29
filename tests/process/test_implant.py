@@ -31,7 +31,6 @@ import pytest
 from opentcad.geometry.formats import Material
 from opentcad.geometry.structure import Structure
 from opentcad.process.doping import (
-    PearsonMoments,
     apply_implant,
     available_species,
     canonicalize_species,
@@ -160,8 +159,8 @@ def test_mask_center_delivers_full_dose():
     against the analytic Gaussian normalisation."""
     mf = _bare_si(width_um=4.0, mesh=0.005)
     dose = 1e15
-    r = apply_implant(mf, "As", energy_keV=30, dose_cm2=dose,
-                       window_x_um=(1.0, 3.0))
+    apply_implant(mf, "As", energy_keV=30, dose_cm2=dose,
+                  window_x_um=(1.0, 3.0))
     pts = np.asarray(mf.grid.points)[:, :2]
     # Thin slab at the window centre x=2.0
     sel = np.abs(pts[:, 0] - 2.0) < 0.01

@@ -16,10 +16,9 @@ Tests:
 """
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
-from opentcad.device.models import Lombardi, ConstantMobility
+from opentcad.device.models import Lombardi
 from opentcad.geometry.formats import Material
 from opentcad.geometry.structure import Structure
 

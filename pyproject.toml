@@ -23,6 +23,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Physics",
 ]
@@ -109,3 +110,8 @@ addopts = "-v --tb=short"
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+# The microrobot study is an application with archived evidence, not library code.
+extend-exclude = ["examples/microrobot", "tests/integration", "tools/*microrobot*", "*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]      # syntax errors; undefined, unused and shadowed names

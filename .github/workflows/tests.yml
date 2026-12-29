@@ -1,0 +1,74 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"          # Mondays: also the slow SKY130 checks
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MPLBACKEND: agg
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check .
+
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10", extras: "dev,mcp,topography"}
+          - {os: ubuntu-latest, python: "3.12", extras: "dev,mcp,topography,gui"}
+          - {os: ubuntu-latest, python: "3.14", extras: "dev,mcp,topography"}    # checks docs/api
+          - {os: macos-latest, python: "3.13", extras: "dev,mcp,topography"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Libraries that Gmsh and DEVSIM load
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa libgl1 libxrender1 libxcursor1 libxft2 \
+            libxinerama1 libfontconfig1 libopenblas-dev liblapack-dev
+      - run: pip install -e ".[${{ matrix.extras }}]"
+      # tests/integration needs the SKY130 PDK, ngspice and local reference data.
+      - run: pytest tests -q -m "not slow" --ignore=tests/integration
+
+  slow:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa libgl1 libxrender1 libxcursor1 libxft2 \
+            libxinerama1 libfontconfig1 libopenblas-dev liblapack-dev
+      - run: pip install -e ".[dev,mcp,topography]"
+      - run: pytest tests -q -m slow --ignore=tests/integration

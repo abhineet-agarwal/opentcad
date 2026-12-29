@@ -226,7 +226,6 @@ def _moments_for(canonical, table, rows, energies, energy_keV) -> PearsonMoments
         )
 
     # log-linear interpolation
-    import math
     t = ((math.log(energy_keV) - math.log(lo["energy_keV"])) /
          (math.log(hi["energy_keV"]) - math.log(lo["energy_keV"])))
 

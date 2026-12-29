@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from opentcad.device.physics import PhysicsConfig
 from opentcad.device.models import ConstantMobility, SRH
-from opentcad.device.solver import DeviceSolver, KB_J, Q_C, T_K_DEFAULT
+from opentcad.device.solver import DeviceSolver
 from opentcad.geometry.formats import Material
 from opentcad.geometry.structure import Structure
 from opentcad.materials.database import load_material

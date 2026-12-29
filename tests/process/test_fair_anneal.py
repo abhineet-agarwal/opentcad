@@ -16,7 +16,6 @@ intrinsic model predicts. This test file verifies that apply_anneal_fair:
 """
 from __future__ import annotations
 
-import math
 
 import numpy as np
 import pytest

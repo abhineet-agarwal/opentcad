@@ -75,7 +75,7 @@ def test_fermidirac_matches_boltzmann_at_light_doping():
         PhysicsConfig(mobility=ConstantMobility(), recombination=[SRH()],
                       statistics=FermiDirac()),
         Na=1e15, Nd=1e15)
-    print(f"\n  Light doping (Nd=Na=1e15):")
+    print("\n  Light doping (Nd=Na=1e15):")
     print(f"    Vbi Boltzmann : {Vbi_b:.4f} V")
     print(f"    Vbi FermiDirac: {Vbi_f:.4f} V")
     print(f"    diff          : {(Vbi_f - Vbi_b)*1000:+.2f} mV")
@@ -100,7 +100,7 @@ def test_fermidirac_shifts_vbi_at_heavy_doping():
         PhysicsConfig(mobility=ConstantMobility(), recombination=[SRH()],
                       statistics=FermiDirac()),
         Na=1e19, Nd=1e19)
-    print(f"\n  Heavy doping (Nd=Na=1e19):")
+    print("\n  Heavy doping (Nd=Na=1e19):")
     print(f"    Vbi Boltzmann : {Vbi_b:.4f} V")
     print(f"    Vbi FermiDirac: {Vbi_f:.4f} V")
     print(f"    diff          : {(Vbi_f - Vbi_b)*1000:+.2f} mV")

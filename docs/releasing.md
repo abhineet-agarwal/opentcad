@@ -1,8 +1,14 @@
 # Releasing to PyPI
 
 OpenTCAD builds as a standard wheel and source package. Publishing is a
-maintainer step that needs your PyPI account; nothing in the repo uploads
-automatically.
+maintainer step that needs your PyPI account.
+
+{% hint style="danger" %}
+**The name is taken.** Since 2026-12-24, [`opentcad` on PyPI](https://pypi.org/project/opentcad/) is another
+author's project, so this package can't be uploaded under that name. PyPI doesn't transfer
+names between active projects. Choose another `project.name` in `pyproject.toml`
+before releasing.
+{% endhint %}
 
 ## Checked on 2026-12-08 (version 0.1.0)
 
@@ -28,17 +34,36 @@ automatically.
     tools, checks and runs the diode, computes a metric, returns a plot and
     lists the values without a published source.
 - **The source tree's tests:** 700 passed, 1 skipped.
-- The name `opentcad` had no distribution on PyPI.
+- The name `opentcad` had no distribution on PyPI on that date. It does now.
 
 ## Before an upload
 
 - Set the version (`project.version` in `pyproject.toml` and `__version__` in
   `opentcad/__init__.py`; PEP 440). A final version such as `0.1.0` is what
-  `pip install opentcad` picks; pre-releases (`0.2.0a1`, `.dev0`) need `--pre`.
+  `pip install` picks; pre-releases (`0.2.0a1`, `.dev0`) need `--pre`.
 - Build from a clean clone: untracked files in `docs/` would otherwise go into
   the sdist.
 
-## Steps
+## Automatic releases
+
+`.github/workflows/release.yml` publishes when a version tag is pushed, without a stored
+token. Set it up once:
+
+1. On PyPI, open *Your projects → Publishing* and add a pending trusted publisher: the
+   package name, owner `abhineet-agarwal`, repository `opentcad`, workflow
+   `release.yml`, environment `pypi`.
+2. On GitHub, open *Settings → Environments*, create `pypi`, and add yourself as a
+   required reviewer. Each release then waits for your approval.
+
+To release, set the version, commit, and push a tag that matches it:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The workflow hasn't run yet; use the manual steps if it fails.
+
+## Steps by hand
 
 ```bash
 git clone https://github.com/abhineet-agarwal/opentcad.git && cd opentcad
