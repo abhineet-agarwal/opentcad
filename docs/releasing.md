@@ -3,11 +3,12 @@
 OpenTCAD builds as a standard wheel and source package. Publishing is a
 maintainer step that needs your PyPI account.
 
-{% hint style="danger" %}
-**The name is taken.** Since 2026-12-24, [`opentcad` on PyPI](https://pypi.org/project/opentcad/) is another
-author's project, so this package can't be uploaded under that name. PyPI doesn't transfer
-names between active projects. Choose another `project.name` in `pyproject.toml`
-before releasing.
+{% hint style="info" %}
+**The package is `opentcad-hub` on PyPI.** Since 2026-12-24, [`opentcad` there](https://pypi.org/project/opentcad/) is
+another author's project, and PyPI doesn't transfer names between active projects. Only
+the PyPI name differs: users run `pip install opentcad-hub`, then `import opentcad` and the
+`opentcad` command. `opentcad-hub` had no page on PyPI on 2026-12-29, but PyPI only confirms
+a name at the first upload.
 {% endhint %}
 
 ## Checked on 2026-12-08 (version 0.1.0)
@@ -34,13 +35,13 @@ before releasing.
     tools, checks and runs the diode, computes a metric, returns a plot and
     lists the values without a published source.
 - **The source tree's tests:** 700 passed, 1 skipped.
-- The name `opentcad` had no distribution on PyPI on that date. It does now.
+- These checks ran under the old package name, `opentcad`.
 
 ## Before an upload
 
 - Set the version (`project.version` in `pyproject.toml` and `__version__` in
   `opentcad/__init__.py`; PEP 440). A final version such as `0.1.0` is what
-  `pip install` picks; pre-releases (`0.2.0a1`, `.dev0`) need `--pre`.
+  `pip install opentcad-hub` picks; pre-releases (`0.2.0a1`, `.dev0`) need `--pre`.
 - Build from a clean clone: untracked files in `docs/` would otherwise go into
   the sdist.
 
@@ -50,7 +51,7 @@ before releasing.
 token. Set it up once:
 
 1. On PyPI, open *Your projects → Publishing* and add a pending trusted publisher: the
-   package name, owner `abhineet-agarwal`, repository `opentcad`, workflow
+   project name `opentcad-hub`, owner `abhineet-agarwal`, repository `opentcad`, workflow
    `release.yml`, environment `pypi`.
 2. On GitHub, open *Settings → Environments*, create `pypi`, and add yourself as a
    required reviewer. Each release then waits for your approval.

@@ -5,9 +5,10 @@
 > YAML file that can be checked before it runs. It can be driven from the
 > command line with JSON output, from Python, or as MCP tools (`opentcad mcp`).
 
-OpenTCAD isn't on PyPI. Do not run `pip install opentcad`: that is a different project with
+OpenTCAD isn't on PyPI yet; its package name there will be `opentcad-hub`, while the import and
+the command are `opentcad`. Do not run `pip install opentcad`: that is a different project with
 the same name and a different API. Install this one with
-`pip install "opentcad[mcp] @ git+https://github.com/abhineet-agarwal/opentcad.git"`, or `pip install -e ".[mcp]"` in a checkout. For agents, use the MCP server: `claude mcp add opentcad -- opentcad mcp`,
+`pip install "opentcad-hub[mcp] @ git+https://github.com/abhineet-agarwal/opentcad.git"`, or `pip install -e ".[mcp]"` in a checkout. For agents, use the MCP server: `claude mcp add opentcad -- opentcad mcp`,
 or `{"mcpServers": {"opentcad": {"command": "opentcad", "args": ["mcp"]}}}` in
 other clients.
 

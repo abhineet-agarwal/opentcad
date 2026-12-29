@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Package name
+
+The package is named `opentcad-hub` for PyPI, because another author published `opentcad`
+there. The import and the command are still `opentcad`. To install from GitHub, use
+`pip install "opentcad-hub[mcp] @ git+…"`; pip rejects the old name. In an existing
+checkout, run `pip uninstall opentcad` before `pip install -e .`.
+
 ### Behaviour changes that can alter results
 
 - **Topography → device.** `run_recipe` now carries the structure's doping,

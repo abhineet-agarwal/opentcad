@@ -3,7 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "opentcad"
+# The name on PyPI only: the import and the command are `opentcad`. That name on PyPI
+# belongs to another project (docs/releasing.md).
+name = "opentcad-hub"
 version = "0.1.0"
 description = "Open-source TCAD framework for semiconductor process and device simulation"
 readme = "README.md"
