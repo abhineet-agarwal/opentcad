@@ -3,7 +3,13 @@
 OpenTCAD needs **Python 3.10 or newer** on Linux or macOS. Its numerical
 dependencies (DEVSIM, Gmsh, PyVista, NumPy, SciPy) install as binary wheels.
 
-OpenTCAD is not on PyPI yet, so install it from source:
+OpenTCAD is not on PyPI yet, so install it from source.
+
+{% hint style="warning" %}
+**Don't use `pip install opentcad`.** The [`opentcad` package on PyPI](https://pypi.org/project/opentcad/) is a
+different project with the same name, by another author. The two can't share an
+environment, because both are imported as `opentcad`.
+{% endhint %}
 
 {% tabs %}
 {% tab title="Core" %}

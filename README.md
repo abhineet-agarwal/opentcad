@@ -25,7 +25,8 @@ conversation, starting with materials, then a library people can share. See the
 
 ## Quick start
 
-Requires Python 3.10 or newer on Linux or macOS. Install from source:
+Requires Python 3.10 or newer on Linux or macOS. Install from source (the
+[`opentcad` package on PyPI](https://pypi.org/project/opentcad/) is a different project):
 
 ```bash
 git clone https://github.com/abhineet-agarwal/opentcad.git

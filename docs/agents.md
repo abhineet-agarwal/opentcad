@@ -52,8 +52,9 @@ know:
 
 Without any of the above, telling a model to "use OpenTCAD" doesn't work by
 itself. OpenTCAD is new, so a model is unlikely to know its file format, and it
-isn't on PyPI, so `pip install opentcad` fails. Give the model the repository
-link or `llms.txt`, or connect the MCP server.
+isn't on PyPI. Worse, `pip install opentcad` installs [a different
+project](https://pypi.org/project/opentcad/) with the same name, so the model may end up running another
+simulator. Give the model the repository link or `llms.txt`, or connect the MCP server.
 
 ## Connect an agent
 
