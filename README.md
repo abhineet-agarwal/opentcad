@@ -25,27 +25,36 @@ conversation, starting with materials, then a library people can share. See the
 
 ## Quick start
 
-Requires Python 3.10 or newer on Linux or macOS. Install from source (the
-[`opentcad` package on PyPI](https://pypi.org/project/opentcad/) is a different project):
+Requires Python 3.10 or newer on Linux or macOS. The package is called
+`opentcad-hub`; the import and the command are `opentcad`. (The
+[`opentcad` package on PyPI](https://pypi.org/project/opentcad/) is a different project; don't
+install both.)
 
 ```bash
-git clone https://github.com/abhineet-agarwal/opentcad.git
-cd opentcad
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install opentcad-hub
 
-opentcad check examples/decks/pn_diode.yaml
-opentcad run examples/decks/pn_diode.yaml
+curl -O https://raw.githubusercontent.com/abhineet-agarwal/opentcad/main/examples/decks/pn_diode.yaml
+opentcad check pn_diode.yaml
+opentcad run pn_diode.yaml
 ```
 
-The diode example writes an I–V curve to `examples/decks/pn_diode.results.json`
+The diode example writes an I–V curve to `pn_diode.results.json`
 and equilibrium fields to a `.vtu` file for ParaView or PyVista. To inspect the
 parameters and sources recorded for the run:
 
 ```bash
-opentcad sources examples/decks/pn_diode.results.json
-opentcad sources examples/decks/pn_diode.results.json --missing
+opentcad sources pn_diode.results.json
+opentcad sources pn_diode.results.json --missing
+```
+
+To work on the code, or to get all the examples, install from source:
+
+```bash
+git clone https://github.com/abhineet-agarwal/opentcad.git
+cd opentcad
+pip install -e .
 ```
 
 ### Use it from an AI agent
@@ -54,7 +63,7 @@ OpenTCAD can be driven by AI agents such as Claude Code, Cursor or Claude
 Desktop. Install the `mcp` extra and register the server:
 
 ```bash
-pip install -e ".[mcp]"
+pip install "opentcad-hub[mcp]"
 claude mcp add opentcad -- opentcad mcp      # Claude Code; other clients: see the guide
 ```
 
@@ -67,7 +76,7 @@ JSON with `--json`. See [Agents and MCP](https://github.com/abhineet-agarwal/ope
 
 Optional extras are `topography` for ViennaLS process steps, `gui` for the browser
 interface and interactive plots, `mcp` for the agent server, and `dev` for tests
-and linters. For example, `pip install -e ".[topography,gui]"` installs both
+and linters. For example, `pip install "opentcad-hub[topography,gui]"` installs both
 topography and GUI support.
 See [Installation](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/installation.md) for details and the
 [Quickstart](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/getting_started.md) to run the same diode from Python or the GUI.
