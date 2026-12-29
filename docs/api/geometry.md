@@ -123,7 +123,10 @@ Sum of the layer thicknesses [um].
 ### Structure.to_meshfield
 
 ```python
-Structure.to_meshfield(mesh_size_um: float = 0.05) -> MeshField
+Structure.to_meshfield(
+    mesh_size_um: float = 0.05,
+    interface_size_um: float | None = None,
+) -> MeshField
 ```
 
 Generate mesh and return a MeshField. This is the DSL exit point.
@@ -131,6 +134,7 @@ Generate mesh and return a MeshField. This is the DSL exit point.
 **Parameters**
 
 - `mesh_size_um`: Default element size [um]. Automatically refined at material interfaces to mesh_size_um / 2.
+- `interface_size_um`: Thickness of the first row of elements [um] in a semiconductor under an insulator, for surface mobility (see build_2d_mesh). None adds no rows.
 
 **Returns**
 

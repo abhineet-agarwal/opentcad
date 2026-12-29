@@ -15,6 +15,7 @@ opentcad.process.run_recipe(
     *,
     grid_delta_um: float = 0.005,
     mesh_size_um: float = 0.03,
+    interface_size_um: float | None = None,
 ) -> RecipeRunResult
 ```
 
@@ -27,6 +28,7 @@ MeshField with material_id, Nd, Na, and contacts all populated.
 - `recipe`: ordered process-flow DSL. Topography steps are played through ViennaLS; doping steps are deferred to the meshed device.
 - `grid_delta_um`: level-set grid spacing for topography steps. Default 5 nm — fine enough for Phase 1 LOCOS, cheap enough for interactive use.
 - `mesh_size_um`: Gmsh characteristic element size for the device mesh. Default 30 nm — matches Phase 0 exit-criterion MOSFET.
+- `interface_size_um`: thickness of the first row of elements in a semiconductor under an insulator (``Structure.to_meshfield``). Not available with topography steps, whose surfaces aren't flat: raises ValueError.
 
 **Returns**
 

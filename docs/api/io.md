@@ -15,7 +15,7 @@ opentcad.io.load_deck(source) -> Deck
 Read and check a simulation file (``.yaml``/``.yml``/``.json`` path),
 or a dict already parsed. Raises DeckError listing every problem.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L850)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L873)
 
 ## run_deck
 
@@ -30,7 +30,7 @@ DeviceSolver and run the analyses on it in order.
 The run is recorded (``opentcad.provenance``): ``result.provenance``
 lists every value read from data files and code with its source.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L937)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L960)
 
 ## save_deck
 
@@ -40,7 +40,7 @@ opentcad.io.save_deck(deck: Deck, path) -> Path
 
 Write ``deck`` as YAML (or JSON for a ``.json`` path).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L888)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L911)
 
 ## dumps_deck
 
@@ -50,7 +50,7 @@ opentcad.io.dumps_deck(deck: Deck) -> str
 
 The deck as YAML text.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L882)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L905)
 
 ## deck_from_dict
 
@@ -61,7 +61,7 @@ opentcad.io.deck_from_dict(data: dict) -> Deck
 Check and build a Deck from parsed YAML/JSON. Raises DeckError
 listing every problem found.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L724)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L728)
 
 ## Deck
 
@@ -73,6 +73,7 @@ class opentcad.io.Deck(
     description: str = '',
     mesh_size_um: float = 0.03,
     grid_delta_um: float = 0.005,
+    interface_size_um: Optional[float] = None,
     device: Optional[DeviceSettings] = None,
     analyses: list[AnalysisSpec] = list(),
 ) -> None
@@ -81,7 +82,7 @@ class opentcad.io.Deck(
 A checked simulation file. Edit the objects freely; ``to_dict`` and
 ``save_deck`` write the current state back out.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L692)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L693)
 
 ### Deck.to_dict
 
@@ -107,7 +108,7 @@ What ``run_deck`` produced. ``provenance`` is the run's
 ``opentcad.provenance.Record``: every value it read from data files and
 code, with sources, plus the models, files and versions.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L901)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L924)
 
 ### DeckResult.analyses_to_dict
 
@@ -126,7 +127,7 @@ class opentcad.io.DeckError(problems: list[tuple[str, str]])
 Every problem found in a simulation file, each with its location
 (e.g. ``recipe[1].energy_keV``).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L78)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L79)
 
 ## load_sweep
 
@@ -211,7 +212,7 @@ keys, step names, materials, models and analysis arguments that exist.
 opentcad.io.reference_sheet() -> str
 ```
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/schema.py#L221)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/schema.py#L222)
 
 Import from `opentcad.io.deck`: `example_decks_dir`.
 
@@ -225,4 +226,4 @@ The bundled example simulation files (also the assistant's
 templates): inside the package when installed from a wheel,
 ``examples/decks`` in a source checkout.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L841)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/deck.py#L864)

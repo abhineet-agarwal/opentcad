@@ -148,12 +148,16 @@ class Structure:
         """Sum of the layer thicknesses [um]."""
         return sum(l.thickness_um for l in self._layers)
 
-    def to_meshfield(self, mesh_size_um: float = 0.05) -> MeshField:
+    def to_meshfield(self, mesh_size_um: float = 0.05,
+                     interface_size_um: float | None = None) -> MeshField:
         """Generate mesh and return a MeshField. This is the DSL exit point.
 
         Args:
             mesh_size_um: Default element size [um]. Automatically refined at
                           material interfaces to mesh_size_um / 2.
+            interface_size_um: Thickness of the first row of elements [um] in
+                          a semiconductor under an insulator, for surface
+                          mobility (see build_2d_mesh). None adds no rows.
 
         Returns:
             MeshField with material tags, doping from layer/region specs, and contacts.
@@ -168,7 +172,8 @@ class Structure:
             y += layer.thickness_um
 
         from .mesh import build_2d_mesh   # imported here to isolate gmsh dependency
-        grid = build_2d_mesh(self, mesh_size_um=mesh_size_um)
+        grid = build_2d_mesh(self, mesh_size_um=mesh_size_um,
+                             interface_size_um=interface_size_um)
 
         # Assign doping from layer specs, then region overrides
         pts = grid.points   # [um], shape (N, 3)

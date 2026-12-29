@@ -224,3 +224,21 @@ def test_device_layers_need_a_material_parameter_file():
         deck_from_dict(data)
     data["structure"]["layers"][0]["material"] = "Si"
     deck_from_dict(data)
+
+
+def test_interface_size_is_checked_and_kept():
+    mos = {"width_um": 0.2, "layers": [
+        {"name": "body", "thickness_um": 0.2, "material": "Si", "doping_Na": 1e17},
+        {"name": "ox", "thickness_um": 0.005, "material": "SiO2"}]}
+    good = {"version": 1, "name": "mos", "structure": mos,
+            "mesh": {"size_um": 0.01, "interface_size_um": 0.0005}}
+    deck = deck_from_dict(good)
+    assert deck.interface_size_um == 0.0005
+    assert deck_from_dict(deck.to_dict()).interface_size_um == 0.0005
+    assert "interface_size_um" not in deck_from_dict(_minimal()).to_dict()["mesh"]
+
+    p = _problems({**good, "mesh": {"size_um": 0.01, "interface_size_um": 0.02}})
+    assert "at most half" in p["mesh.interface_size_um"]
+    oxidize = [{"step": "oxidize", "temperature_C": 1000, "time_s": 600, "ambient": "dry"}]
+    p = _problems({**good, "recipe": oxidize})
+    assert "deposit, etch or oxidize" in p["mesh.interface_size_um"]

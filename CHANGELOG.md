@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`interface_size_um`** (`Structure.to_meshfield`, `run_recipe`, and `mesh` in simulation
+  files): thin, regular rows of elements in a semiconductor under an insulator, growing 1.3
+  times per row. Surface mobility needs about 0.25 nm there. Off by default, so existing
+  meshes don't change. Not available with topography steps.
+- **Measured SKY130 mobility** (`validation/sky130/measured.py`): the unfitted surface
+  mobility is 2 to 13 % low against real transistors at zero body bias, and up to 21 % low at −1.8 V.
+
 ## 0.1.0 (2026-12-29)
 
 ### Package name

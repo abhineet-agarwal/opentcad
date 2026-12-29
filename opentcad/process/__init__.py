@@ -58,6 +58,7 @@ def run_recipe(structure,
                *,
                grid_delta_um: float = 0.005,
                mesh_size_um: float = 0.03,
+               interface_size_um: float | None = None,
                ) -> RecipeRunResult:
     """Run *recipe* against *structure*, end to end. Returns a
     MeshField with material_id, Nd, Na, and contacts all populated.
@@ -75,6 +76,10 @@ def run_recipe(structure,
             for interactive use.
         mesh_size_um: Gmsh characteristic element size for the device
             mesh. Default 30 nm — matches Phase 0 exit-criterion MOSFET.
+        interface_size_um: thickness of the first row of elements in a
+            semiconductor under an insulator (``Structure.to_meshfield``).
+            Not available with topography steps, whose surfaces aren't flat:
+            raises ValueError.
 
     Returns:
         `RecipeRunResult` carrying the finished MeshField plus the
@@ -85,6 +90,9 @@ def run_recipe(structure,
     # directly — faster, and keeps hand-drawn devices identical to
     # their pre-Recipe form.
     if _recipe_has_topography_steps(recipe):
+        if interface_size_um is not None:
+            raise ValueError("interface_size_um isn't available for a recipe with deposit, "
+                             "etch or oxidize steps; use a smaller mesh_size_um")
         from .structure_transfer import carry_structure
         from .topography import simulate, topography_to_meshfield
         topo = simulate(structure, recipe, grid_delta_um=grid_delta_um)
@@ -94,7 +102,8 @@ def run_recipe(structure,
         carry_structure(structure, mf)
     else:
         topo = None
-        mf = structure.to_meshfield(mesh_size_um=mesh_size_um)
+        mf = structure.to_meshfield(mesh_size_um=mesh_size_um,
+                                    interface_size_um=interface_size_um)
 
     # Doping half.
     dop = apply_doping_recipe(mf, recipe)

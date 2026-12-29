@@ -50,7 +50,7 @@ def _edge(ds, dev, reg, node_model):
 
 
 def effective_mobility(silicon, mobility, na_cm3=1e17, vgate=VGATE, mesh_um=0.002,
-                       depth_um=DEPTH_UM):
+                       depth_um=DEPTH_UM, interface_um=None):
     """``[(E_eff [V/cm], mu_eff [cm²/Vs], N_inv [cm⁻²]), ...]``, one per gate voltage."""
     import devsim as ds
     from opentcad.device.physics import PhysicsConfig
@@ -66,7 +66,8 @@ def effective_mobility(silicon, mobility, na_cm3=1e17, vgate=VGATE, mesh_um=0.00
              .add_contact("gate", 0.0, WIDTH_UM, "ox", surface="top"))
     out, at = [], 0.0
     with contextlib.redirect_stdout(io.StringIO()):
-        solver = DeviceSolver(stack.to_meshfield(mesh_size_um=mesh_um),
+        solver = DeviceSolver(stack.to_meshfield(mesh_size_um=mesh_um,
+                                                 interface_size_um=interface_um),
                               {"Silicon": silicon, "SiO2": load_material("SiO2")},
                               physics=PhysicsConfig(mobility=mobility))
         try:

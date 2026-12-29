@@ -60,6 +60,7 @@ recipe:                                    # optional; steps run as in run_recip
   - {step: implant, species: As, energy_keV: 30, dose_cm2: 1e15, window_x_um: [0, 0.5]}
   - {step: anneal, temperature_C: 1000, time_s: 10, model: fair}
 mesh: {size_um: 0.03, grid_delta_um: 0.005}   # optional (these are the defaults)
+#  interface_size_um: 0.00025              # optional, in mesh: thin rows under an oxide, for lombardi
 device:                                    # optional; without it the run stops after meshing
   temperature_K: 300
   physics:

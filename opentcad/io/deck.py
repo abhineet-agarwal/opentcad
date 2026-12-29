@@ -25,7 +25,8 @@ Format, version 1 (units as everywhere in OpenTCAD: µm, cm⁻³, K, eV, V)::
     recipe:                           # optional; any registered step
       - {step: implant, species: As, energy_keV: 30, dose_cm2: 1e15, window_x_um: [0, 0.5]}
       - {step: anneal, temperature_C: 1000, time_s: 10}
-    mesh: {size_um: 0.03, grid_delta_um: 0.005}       # optional
+    mesh: {size_um: 0.03, grid_delta_um: 0.005}       # optional; interface_size_um: 0.00025
+                                      # adds thin rows under an oxide
     device:                           # optional; omit to stop after meshing
       temperature_K: 300
       physics: {mobility: {model: lombardi, base: klaassen}, recombination: [srh]}
@@ -699,6 +700,7 @@ class Deck:
     description: str = ""
     mesh_size_um: float = 0.03
     grid_delta_um: float = 0.005
+    interface_size_um: Optional[float] = None
     device: Optional[DeviceSettings] = None
     analyses: list[AnalysisSpec] = field(default_factory=list)
 
@@ -713,6 +715,8 @@ class Deck:
             out["recipe"] = [_step_to_dict(s) for s in self.recipe]
         out["mesh"] = {"size_um": self.mesh_size_um,
                        "grid_delta_um": self.grid_delta_um}
+        if self.interface_size_um is not None:
+            out["mesh"]["interface_size_um"] = self.interface_size_um
         if self.device is not None:
             out["device"] = _device_to_dict(self.device)
         if self.analyses:
@@ -755,10 +759,10 @@ def deck_from_dict(data: dict) -> Deck:
         if step is not None:
             recipe.add(step)
 
-    mesh_size, grid_delta = 0.03, 0.005
+    mesh_size, grid_delta, interface_size = 0.03, 0.005, None
     if "mesh" in data:
         md = data["mesh"]
-        if _check_keys(md, "mesh", {"size_um", "grid_delta_um"}, (), probs):
+        if _check_keys(md, "mesh", {"size_um", "grid_delta_um", "interface_size_um"}, (), probs):
             ms = _get(md, "size_um", float, "mesh", probs, mesh_size)
             gd = _get(md, "grid_delta_um", float, "mesh", probs, grid_delta)
             for k, v in (("size_um", ms), ("grid_delta_um", gd)):
@@ -768,6 +772,11 @@ def deck_from_dict(data: dict) -> Deck:
                 mesh_size = ms
             if gd is not _BAD:
                 grid_delta = gd
+            if md.get("interface_size_um") is not None:
+                size = _get(md, "interface_size_um", float, "mesh", probs)
+                if size is not _BAD:
+                    interface_size = size
+                    _check_interface_size(struct, recipe, mesh_size, size, probs)
 
     device = None
     if data.get("device") is not None:
@@ -817,7 +826,21 @@ def deck_from_dict(data: dict) -> Deck:
     probs.raise_if_any()
     return Deck(name=name, structure=struct, recipe=recipe,
                 description=description, mesh_size_um=mesh_size,
-                grid_delta_um=grid_delta, device=device, analyses=analyses)
+                grid_delta_um=grid_delta, interface_size_um=interface_size,
+                device=device, analyses=analyses)
+
+
+def _check_interface_size(struct, recipe, mesh_size: float, size: float, probs) -> None:
+    from opentcad.geometry.mesh import interface_rows
+    from opentcad.process import _recipe_has_topography_steps
+    if _recipe_has_topography_steps(recipe):
+        probs.add("mesh.interface_size_um", "isn't available with deposit, etch or oxidize "
+                                            "steps; use a smaller size_um")
+    elif struct is not None and mesh_size > 0:
+        try:
+            interface_rows(struct, mesh_size, size)
+        except ValueError as e:
+            probs.add("mesh.interface_size_um", str(e).removeprefix("interface_size_um: "))
 
 
 def _check_device_materials(struct: Structure, device: DeviceSettings, probs) -> None:
@@ -960,7 +983,8 @@ def _run_deck(deck: Deck, log) -> DeckResult:
     say(f"recipe: {len(deck.recipe)} step(s), mesh {deck.mesh_size_um} µm")
     rr = run_recipe(deck.structure, deck.recipe,
                     grid_delta_um=deck.grid_delta_um,
-                    mesh_size_um=deck.mesh_size_um)
+                    mesh_size_um=deck.mesh_size_um,
+                    interface_size_um=deck.interface_size_um)
     mf = rr.meshfield
     say(f"meshfield: {mf.n_cells} cells, {mf.n_points} nodes")
     result = DeckResult(meshfield=mf, recipe_result=rr)

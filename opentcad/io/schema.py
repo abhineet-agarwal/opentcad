@@ -210,7 +210,8 @@ def deck_json_schema() -> dict:
         "version": {"type": "integer", "enum": [1]},
         "name": _STRING, "description": _STRING, "structure": structure,
         "recipe": {"type": "array", "items": {"anyOf": steps}},
-        "mesh": _record({"size_um": _NUMBER, "grid_delta_um": _NUMBER}, []),
+        "mesh": _record({"size_um": _NUMBER, "grid_delta_um": _NUMBER,
+                         "interface_size_um": _NUMBER}, []),
         "device": device,
         "analyses": {"type": "array", "items": {"anyOf": analyses}},
     }, ["version", "name", "structure"])

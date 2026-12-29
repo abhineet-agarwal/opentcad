@@ -82,3 +82,54 @@ def test_interface_refinement_increases_density_near_interface():
     near = edge[np.abs(centroids_y - 0.5) < 0.05]
     far = edge[np.abs(centroids_y - 0.5) > 0.2]
     assert near.mean() < far.mean()
+
+
+# ---- graded rows under an insulator (interface_size_um) ----------------------
+def _mos(**kw):
+    """A gate oxide with a silicon window through it, like a MOSFET's source."""
+    return (Structure(0.3)
+            .add_substrate("body", 0.2, Material.SI)
+            .add_layer("ox", 0.004, Material.SIO2)
+            .add_region("src", 0.0, 0.1, 0.2, 0.204, Material.SI, **kw))
+
+
+def test_interface_rows_are_regular_and_graded():
+    from opentcad.geometry.mesh import graded_rows_um
+    mf = _mos().to_meshfield(0.01, interface_size_um=0.00025)
+    rows = np.cumsum(graded_rows_um(0.00025, 0.005))
+    assert rows[0] == pytest.approx(0.00025) and np.diff(rows).max() <= 0.005
+    x, depth = mf.points[:, 0], 0.2 - mf.points[:, 1]
+    for lo, hi in ((0.0, 0.1), (0.1, 0.3)):                 # both sides of the window's edge
+        band = (x > lo) & (x < hi) & (depth > 1e-6) & (depth < rows[-1] + 1e-6)
+        nearest = np.abs(depth[band][:, None] - rows).argmin(axis=1)
+        assert depth[band] == pytest.approx(rows[nearest], abs=1e-6)
+        assert len(set(np.bincount(nearest, minlength=len(rows)))) == 1   # full rows
+
+
+def test_interface_rows_keep_the_geometry():
+    plain, rows = _mos().to_meshfield(0.01), _mos().to_meshfield(0.01, interface_size_um=0.0005)
+    for mf in (plain, rows):
+        area = mf.grid.compute_cell_sizes(length=False, volume=False)["Area"]
+        assert area[mf.material_ids == int(Material.SI)].sum() == pytest.approx(0.0604, rel=1e-6)
+        assert area[mf.material_ids == int(Material.SIO2)].sum() == pytest.approx(0.0008, rel=1e-6)
+    assert rows.n_cells < 2.5 * plain.n_cells
+
+
+def test_interface_rows_sit_on_both_sides_of_a_buried_insulator():
+    mf = (Structure(0.1).add_substrate("handle", 0.1, Material.SI)
+          .add_layer("box", 0.02, Material.SIO2).add_layer("film", 0.1, Material.SI)
+          .to_meshfield(0.01, interface_size_um=0.0005))
+    y = mf.points[:, 1]
+    assert np.any(np.isclose(y, 0.1 - 0.0005)) and np.any(np.isclose(y, 0.12 + 0.0005))
+
+
+@pytest.mark.parametrize("structure, size, message", [
+    (_mos(), 0.006, "at most half"),
+    (Structure(0.1).add_substrate("b", 0.2, Material.SI), 0.001, "no semiconductor layer"),
+    (_mos().add_region("shallow", 0.2, 0.3, 0.195, 0.2, Material.SI), 0.00025, "'shallow'"),
+    (Structure(0.1).add_substrate("b", 0.01, Material.SI).add_layer("o", 0.01, Material.SIO2),
+     0.00025, "'b'"),
+])
+def test_interface_rows_refuse_what_they_cannot_mesh(structure, size, message):
+    with pytest.raises(ValueError, match=message):
+        structure.to_meshfield(0.01, interface_size_um=size)

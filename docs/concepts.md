@@ -45,7 +45,7 @@ Layers stack upward from y = 0, the bottom of the substrate.
 | `add_layer(name, thickness_um, material, …)` | A layer on top of the stack |
 | `add_region(name, x_start, x_end, y_start, y_end, material, …)` | A rectangle that replaces the material *and* doping beneath it; later regions win |
 | `add_contact(name, x_start, x_end, layer_name, surface="top" or "bottom", …)` | A named contact on a surface of a layer |
-| `to_meshfield(mesh_size_um=…)` | Mesh it (Gmsh, refined at material interfaces) |
+| `to_meshfield(mesh_size_um=…, interface_size_um=…)` | Mesh it (Gmsh, refined at material interfaces). `interface_size_um` adds thin, graded rows of elements in a semiconductor under an insulator; use 0.00025 with surface mobility |
 
 A contact is a metal gate if it sits on an insulator. Otherwise it is ohmic by
 default, or Schottky with `contact_type="schottky"` and a `work_function_eV`.

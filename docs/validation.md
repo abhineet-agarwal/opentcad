@@ -45,11 +45,37 @@ each effective field.
 - **The mesh matters more than the model.** The field changes within a nanometre or
   two of the interface. A coarse mesh averages it away and overestimates mobility,
   about 1.8 times at 0.85 MV/cm on a 5 nm interface mesh.
+- **Thin rows fix it cheaply.** With `interface_size_um=0.00025`
+  ([Concepts](concepts.md#structure)), a 4 nm mesh gives the 0.25 nm column within 2 points,
+  about 30 times faster.
 - **Not shown:** holes, heavily doped channels near threshold (where real mobility
   falls below the universal curve), other temperatures, or quantum confinement.
 
 Run it with `python -m validation.mobility.universal`; test:
 `tests/validation/test_universal_mobility.py`.
+
+### Measured SKY130 transistors
+
+The same unfitted model against real silicon: `nfet_01v8` transistors 25 × 25 µm and
+7 × 8 µm (two dies), from
+[SkyWater's raw data](https://github.com/google/skywater-pdk-sky130-raw-data) (Apache-2.0).
+They are long and wide enough that the linear current gives the surface mobility
+directly. Fields run from 0.64 to 1.07 MV/cm.
+
+| Body bias | Model against measurement |
+|---|---|
+| 0 V | 2 to 13 % low |
+| −0.9 V | 5 to 18 % low |
+| −1.8 V | 8 to 21 % low |
+
+- **What it means:** the literature coefficients are a fair start for this process. The model
+  falls too fast at high field, and more so under body bias.
+- **Uncertainty:** the extraction takes the oxide thickness from SkyWater's model card and the
+  channel doping from the calibration below. An error in either moves the mobility by a
+  similar percentage.
+
+Run it with `python -m validation.sky130.measured`; test:
+`tests/validation/test_sky130_measured.py`.
 
 ## Process simulation
 
