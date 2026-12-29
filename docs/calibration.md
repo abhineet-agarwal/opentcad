@@ -64,6 +64,8 @@ Some practical points:
   fix one of them, or add data that separates them.
 - **Bounds.** `FitResult.at_bound` lists parameters that ended on a bound. Such a
   result is the best inside the bounds, not a minimum of the problem.
+- **Check the mesh first.** A fit will hide a mesh error inside its coefficients. Surface
+  mobility is especially sensitive ([Validation](validation.md#surface-mobility)).
 - **Effective values.** A fitted coefficient absorbs everything the simulation
   leaves out. Write the conditions of the fit into the `calibration` block, and
   don't reuse the values outside them.

@@ -49,6 +49,14 @@
   regions (a resistor) are unchanged. Convergence is slower (about 3× on the
   example NMOS) because the force's density dependence is left out of the
   Jacobian.
+- **Bias steps that don't converge are retried in smaller ones.** The DC solver halves
+  a failed step up to five times, starting again from the last solution. Steps that
+  converged before are unchanged. With DEVSIM 2.13 this lets the MOS C–V example
+  through strong inversion, where it stopped with "Convergence failure!".
+- **Slotboom bandgap narrowing** uses E_ref = 9 meV, Slotboom & de Graaff's own
+  value for N_ref = 1e17 cm⁻³, instead of 6.92 meV, which belongs to a different
+  N_ref. At 10²⁰ cm⁻³ the narrowing goes from 96 to 125 meV and n_i² rises
+  about 3×. Only simulations that use `Slotboom` change.
 - **Simulation files with a device section** must use layer and region
   materials that have a parameter file; `opentcad check` now says so instead
   of the run failing. Duplicate layer names name both layers.
@@ -103,15 +111,20 @@
   - The silicon SRH lifetimes, the mid-gap trap level and the implant
     lateral straggle are marked as OpenTCAD's own values (`default`), counted
     in every run's summary and listed by `--missing`.
-  - One shipped value (silicon's radiative coefficient) and one code constant
-    (Slotboom's E_ref, 6.92 meV) have no recorded source yet; runs list them
-    (docs/provenance.md).
+  - One shipped value (silicon's radiative coefficient) has no recorded source
+    yet; runs list it (docs/provenance.md).
   - Silicon's Auger coefficients were checked against Dziewior & Schmid's
     abstract. The Klaassen and Lombardi coefficients equal DEVSIM 2.10.0's
     `Klaassen.py`, and the avalanche coefficients the values Allpix Squared
     takes from Van Overstraeten & de Man's abstract; neither was checked on
     the paper. The source notes say so.
   - Fitted variants cite the fit, and `apply_overrides` marks what it sets.
+- **Continuous integration.** GitHub runs the tests on Linux and macOS for every push and
+  pull request, and can publish a tagged release to PyPI (docs/releasing.md).
+- **Surface-mobility check** (`validation/mobility/`). Electron mobility under a gate
+  against the measured universal curve: within 5 % from 0.2 to 1.05 MV/cm with
+  the literature coefficients, on a 0.25 nm interface mesh. Coarse meshes
+  overestimate it.
 - **Simulation files and CLI.** YAML/JSON simulation files, checked before they
   run (`opentcad check | run`). Parameter sweeps with extracted metrics
   (`opentcad sweep`).

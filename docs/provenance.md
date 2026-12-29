@@ -170,7 +170,7 @@ These were checked: the source's note says where the value appears.
 | High-field exponents β = 2 (electrons), 1 (holes) | Palankovski (2000) | Table 3.27 |
 | Auger coefficients, Cn = 2.8e-31 and Cp = 9.9e-32 cm⁶/s | Dziewior & Schmid (1977) | abstract |
 | SiO₂ electron affinity, 0.95 eV | Williams (1965) | abstract: the SiO₂ conduction band is about 0.9 eV below vacuum |
-| Slotboom N_ref, 1e17 cm⁻³ | Slotboom & de Graaff (1976) | as Klaassen (1991, eq. 22) quotes it |
+| Slotboom E_ref, 9 meV, and N_ref, 1e17 cm⁻³ | Slotboom & de Graaff (1976) | as Klaassen (1991, eq. 22) quotes them. The code used 6.92 meV until version 0.1.0; Tidy3D's documentation pairs that with N_ref = 1.3e17 and credits Klaassen, Slotboom & de Graaff (1992), which was not available to check |
 | Si consumed per unit oxide, 0.44 | Radi (TU Wien thesis, 1998) | sec. 2.2 |
 
 These were checked against another implementation or a secondary source,
@@ -179,7 +179,7 @@ not the paper:
 | Values | Cited paper | Checked against |
 |---|---|---|
 | Klaassen mobility, all 31 | Klaassen (1992) | DEVSIM 2.10.0's `Klaassen.py`: equal. COMSOL's Klaassen defaults differ: they use the phosphorus set for electrons (μmax 1414, μmin 68.5, N_ref,1 9.20e16, α1 0.711; here the arsenic set 1417, 52.2, 9.68e16, 0.68) and N_ref,1 = 2.23e17 cm⁻³ for holes (here 2.2e17) |
-| Lombardi surface mobility, all 16 | Darwish et al. (1997) | DEVSIM 2.10.0's `Klaassen.py`: equal |
+| Lombardi surface mobility, all 16 | Darwish et al. (1997) | DEVSIM 2.10.0's `Klaassen.py`: equal. With them, simulated electron mobility is within 5 % of the measured universal curve ([Validation](validation.md#surface-mobility)) |
 | Avalanche coefficients | Van Overstraeten & de Man (1970) | Allpix Squared's documentation, which takes them from the paper's abstract: equal. The paper gives other hole coefficients above 4e5 V/cm (6.71e5 /cm, 1.693e6 V/cm); OpenTCAD uses the low-field ones at all fields |
 
 ## OpenTCAD's own values
@@ -200,7 +200,6 @@ asks for this list to be empty; `tests/provenance` stops it from growing.
 | Where | Value | Why it is still uncited |
 |---|---|---|
 | `Si.yaml` | `recombination.B_rad_cm3_per_s`, 9.5e-15 cm³/s | not found in a source; the Ioffe database gives 1.1e-14 (Gerlach et al., 1972) and Trupke et al. (2003) report a lower value |
-| Slotboom model code | `E_ref_eV`, 6.92 meV | Slotboom & de Graaff's fit uses 9 mV with N_ref = 1e17 cm⁻³ (Klaassen 1991, eq. 22); no paper is recorded for 6.92 meV with that N_ref. Tidy3D's documentation gives 6.92 mV with N_ref = 1.3e17 cm⁻³ and attributes it to Klaassen, Slotboom & de Graaff (1992), which was not available to check |
 
 These carried-over citations are doubtful and need checking against the papers:
 - **The implant tables' "Sze & Ng, Table 14.4":** not checked; the table

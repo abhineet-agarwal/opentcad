@@ -86,3 +86,49 @@ def test_mos_cv_accumulation_reaches_c_ox():
     assert C_inv > 0.85 * C_OX_F_PER_CM, (
         f"Strong-inversion LF C = {C_inv:.2e} should recover toward "
         f"C_ox = {C_OX_F_PER_CM:.2e}")
+
+
+class _Newton:
+    """Stands in for DEVSIM: a solve converges only for a small enough bias step."""
+    class error(Exception):
+        pass
+
+    def __init__(self, reach):
+        self.reach, self.bias, self.solved, self.path = reach, 0.0, 0.0, []
+
+    def set_parameter(self, *, value, **_):
+        self.bias = value
+
+    def solve(self, **_):
+        if abs(self.bias - self.solved) > self.reach:
+            raise self.error("Convergence failure!")
+        self.solved = self.bias
+        self.path.append(self.bias)
+
+
+def _solver_with(newton):
+    solver = object.__new__(DeviceSolver)
+    solver._ds, solver._device_name = newton, "d"
+    solver._ac_wiring, solver._contact_regions = {}, {"gate": "ox"}
+    solver._contact_bias, solver._solved_bias = {}, {}
+    return solver
+
+
+def test_a_bias_step_that_fails_is_taken_in_smaller_steps():
+    newton = _Newton(reach=0.3)
+    solver = _solver_with(newton)
+    solver._set_contact_voltage("gate", 1.0)
+    solver._solve_dc()
+    assert newton.path == pytest.approx([0.25, 0.5, 0.75, 1.0])
+    assert newton.path[-1] == 1.0 and solver._solved_bias == {"gate": 1.0}
+    solver._set_contact_voltage("gate", 1.2)          # converges: one solve, no substeps
+    solver._solve_dc()
+    assert len(newton.path) == 5
+
+
+def test_a_bias_that_cannot_be_reached_still_raises():
+    solver = _solver_with(_Newton(reach=1e-3))
+    solver._set_contact_voltage("gate", 1.0)
+    with pytest.raises(_Newton.error, match="Convergence failure"):
+        solver._solve_dc()
+    assert solver._contact_bias == {"gate": 1.0} and solver._solved_bias == {}

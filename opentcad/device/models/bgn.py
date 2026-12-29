@@ -12,7 +12,7 @@ and is a no-op — the expression is just the parameter `n_i`.
 
 Models:
   NoBGN     — no bandgap narrowing (Phase 0 baseline)
-  Slotboom  — Slotboom (1976) empirical fit for Si, standard workhorse
+  Slotboom  — Slotboom & de Graaff (1976) empirical fit for Si
 """
 from __future__ import annotations
 from opentcad.provenance import Source
@@ -43,15 +43,15 @@ class NoBGN(BandgapNarrowingModel):
 
 
 class Slotboom(BandgapNarrowingModel):
-    """Slotboom empirical bandgap narrowing (1976, updated fit).
+    """Slotboom & de Graaff's empirical bandgap narrowing (1976).
 
         dEg(N) = E_ref * ( ln(N / N_ref)
                           + sqrt(ln(N / N_ref)^2 + 0.5) )   [eV]
 
-    where N is |NetDoping|, N_ref = 1e17 cm^-3 and E_ref = 6.92 meV. Below
-    N_ref, dEg is essentially 0. Slotboom & de Graaff's own fit uses
-    E_ref = 9 mV with the same N_ref and 0.5 (as Klaassen 1991, eq. 22,
-    quotes it); no paper is recorded for 6.92 meV with N_ref = 1e17.
+    where N is Donors + Acceptors, N_ref = 1e17 cm^-3 and E_ref = 9 meV:
+    Slotboom & de Graaff's own fit, as Klaassen (1991, eq. 22) quotes it.
+    Below N_ref, dEg is essentially 0. E_ref and N_ref belong together: a
+    later fit pairs 6.92 meV with N_ref = 1.3e17 (docs/provenance.md).
 
     n_i_eff = n_i * exp(dEg / (2*V_t))
 
@@ -60,21 +60,17 @@ class Slotboom(BandgapNarrowingModel):
 
     references = (SLOTBOOM_DE_GRAAFF_1976,)
 
-    #: Reference bandgap-narrowing prefactor [eV]. Slotboom & de Graaff's
-    #: fit uses 9 meV; the source of 6.92 meV is not recorded.
-    E_ref_eV: float = 6.92e-3
+    #: Reference bandgap-narrowing prefactor [eV].
+    E_ref_eV: float = 9.0e-3
     #: Reference doping at which dEg starts to activate [cm^-3].
     N_ref_cm3: float = 1.0e17
 
     def attach(self, ds, device, region, params, T_K):
         from opentcad.provenance import note_value
         group = "Model: Slotboom bandgap narrowing"
-        e_src, e_note = (), ("set in the model code; Slotboom & de Graaff's fit uses "
-                             "9 meV and no paper is recorded for 6.92 meV")
-        if self.E_ref_eV == 9e-3:
-            e_src, e_note = (SLOTBOOM_DE_GRAAFF_1976, KLAASSEN_1991), None
-        note_value(group, "E_ref_eV", float(self.E_ref_eV), e_src, file=__file__,
-                   note=e_note)
+        note_value(group, "E_ref_eV", float(self.E_ref_eV),
+                   (SLOTBOOM_DE_GRAAFF_1976, KLAASSEN_1991)
+                   if self.E_ref_eV == 9e-3 else (), file=__file__)
         note_value(group, "N_ref_cm3", float(self.N_ref_cm3),
                    (SLOTBOOM_DE_GRAAFF_1976, KLAASSEN_1991)
                    if self.N_ref_cm3 == 1e17 else (), file=__file__)

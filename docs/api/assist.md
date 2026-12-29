@@ -181,7 +181,7 @@ Draft typed private records using a configured ChatClient-compatible client.
 A successful result means schema checked, not scientifically verified. Checks
 cannot resolve catalog references because this function never opens a store.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/assist/catalog.py#L75)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/assist/catalog.py#L74)
 
 ## CatalogDraft
 
@@ -201,7 +201,7 @@ stated assumptions and questions, remaining ``problems``, a check of each
 record, and the raw reply. Nothing is stored; ``to_dict`` writes a review
 file.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/assist/catalog.py#L27)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/assist/catalog.py#L26)
 
 ### CatalogDraft.ok
 

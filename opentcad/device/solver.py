@@ -109,6 +109,7 @@ class DeviceSolver:
         self._initialized = False
         self._equilibrated_once = False
         self._contact_bias: dict[str, float] = {}      # last bias set per contact [V]
+        self._solved_bias: dict[str, float] = {}       # biases of the last DC solution [V]
         self._contact_regions: dict[str, str] = {}     # contact name -> region name
         self._region_materials: dict[str, Material] = {}   # region name -> Material
         self._region_is_insulator: dict[str, bool] = {}    # region name -> insulator?
@@ -203,6 +204,7 @@ class DeviceSolver:
         # Later analyses on this solver skip the staged Poisson→DD setup
         # and just ramp the biases back to 0 V (_start_from_zero_bias).
         self._equilibrated_once = True
+        self._solved_bias = dict(self._contact_bias)
 
     def _start_from_zero_bias(self) -> None:
         """Bring every contact to 0 V before an analysis.
@@ -464,6 +466,7 @@ class DeviceSolver:
                            relative_error=1e-5,
                            charge_error=float(charge_error),
                            maximum_iterations=50, tdelta=dt)
+            self._solved_bias = dict(self._contact_bias)
             for c in measure:
                 currents[c].append(self._get_contact_current(c))
 
@@ -1552,9 +1555,46 @@ class DeviceSolver:
         self._ds.set_parameter(device=self._device_name, region=region,
                                name=f"{contact}bias", value=float(voltage))
 
+    #: How often a bias step that doesn't converge is halved before giving up.
+    MAX_STEP_HALVINGS = 5
+
     def _solve_dc(self) -> None:
-        self._ds.solve(type="dc", absolute_error=1e10, relative_error=1e-7,
-                       maximum_iterations=50)
+        """Solve at the biases set now.
+
+        If Newton doesn't converge, go there from the last solution in smaller
+        bias steps. DEVSIM restores that solution after a failed solve, so each
+        retry starts from it. Raises DEVSIM's error when the smallest step fails.
+        """
+        def solve():
+            self._ds.solve(type="dc", absolute_error=1e10, relative_error=1e-7,
+                           maximum_iterations=50)
+
+        start, target = dict(self._solved_bias), dict(self._contact_bias)
+        moved = [c for c, v in target.items() if v != start.get(c, 0.0)]
+        try:
+            solve()
+        except self._ds.error as failure:
+            if not moved:
+                raise
+            done, step, smallest = 0.0, 0.5, 0.5 ** self.MAX_STEP_HALVINGS
+            while done < 1.0:
+                at = min(1.0, done + step)
+                for c in moved:
+                    v0 = start.get(c, 0.0)
+                    self._set_contact_voltage(
+                        c, target[c] if at == 1.0 else v0 + (target[c] - v0) * at)
+                try:
+                    solve()
+                except self._ds.error:
+                    step /= 2
+                    if step < smallest:
+                        for c in moved:
+                            self._set_contact_voltage(c, target[c])
+                        raise failure
+                    continue
+                done = at
+                self._solved_bias = dict(self._contact_bias)
+        self._solved_bias = target
 
     def _get_contact_current(self, contact: str) -> float:
         ecurr = self._ds.get_contact_current(

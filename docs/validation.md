@@ -22,6 +22,35 @@ it was recorded. A model being present is not the same as it being calibrated; s
 | Joyce–Dixon contact offsets | Boltzmann at low doping; departs from Blakemore above ~3.7·N_c | — | — (series stated accurate to < 1 % for n ≤ 3×10²⁰ in Si) | `tests/device/test_joyce_dixon.py` |
 | Fixed oxide charge | sign of the surface-potential shift; linearity in Q_f | ratio of shifts for 10× Q_f in 8–12 | — | `tests/device/test_interface_qf.py` |
 
+## Surface mobility
+
+The electron mobility under a gate, `Lombardi(base=Klaassen())` with the
+literature coefficients in `Si.yaml` and nothing fitted, against the measured
+universal curve (C. Hu, *Modern Semiconductor Devices for Integrated Circuits*,
+eq. 6.3.7). Substrate doping 10¹⁷ cm⁻³, 5 nm oxide, 300 K. Each column is a mesh,
+named by its element size at the oxide interface; the entries are the error at
+each effective field.
+
+| Effective field | 5 nm | 2.5 nm | 1 nm | 0.5 nm | 0.25 nm |
+|---|---|---|---|---|---|
+| 0.19 MV/cm | −7 % | −5 % | −5 % | −5 % | −5 % |
+| 0.31 MV/cm | +9 % | +2 % | −1 % | −2 % | −3 % |
+| 0.44 MV/cm | +22 % | +9 % | +3 % | 0 % | −2 % |
+| 0.64 MV/cm | +47 % | +25 % | +15 % | +6 % | +1 % |
+| 0.84 MV/cm | +78 % | +47 % | +30 % | +14 % | +3 % |
+| 1.05 MV/cm | +117 % | +74 % | +48 % | +19 % | +3 % |
+
+- **The model agrees with measurement.** On a fine mesh the error stays within 5 %
+  from 0.2 to 1.05 MV/cm.
+- **The mesh matters more than the model.** The field changes within a nanometre or
+  two of the interface. A coarse mesh averages it away and overestimates mobility,
+  about 1.8 times at 0.85 MV/cm on a 5 nm interface mesh.
+- **Not shown:** holes, heavily doped channels near threshold (where real mobility
+  falls below the universal curve), other temperatures, or quantum confinement.
+
+Run it with `python -m validation.mobility.universal`; test:
+`tests/validation/test_universal_mobility.py`.
+
 ## Process simulation
 
 | Check | Reference | Tolerance | Measured | Test |
@@ -74,7 +103,10 @@ The same 1 µm NMOS, calibrated against SkyWater's model card in two stages
    Id–Vgs at equal overdrive. The curve's rms error drops from 0.247 to 0.092,
    but only by pushing the phonon coefficient to 24× its literature value. The
    remaining error is systematic (−15 % to +12 % across the overdrive range), so
-   the fitted values are effective, not a physical calibration.
+   the fitted values are effective, not a physical calibration. The fit ran on a
+   mesh of 5 nm at the interface, which [overestimates mobility at high
+   fields](#surface-mobility) by itself, so part of what it corrects
+   is probably the mesh. A refit on a finer mesh hasn't been done.
 
 | | Phase 2 stand-in | Calibrated | SkyWater |
 |---|---|---|---|

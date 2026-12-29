@@ -326,17 +326,17 @@ existing callers get identical behavior to Phase 0.
 class opentcad.device.models.Slotboom()
 ```
 
-Slotboom empirical bandgap narrowing (1976, updated fit).
+Slotboom & de Graaff's empirical bandgap narrowing (1976).
 
 ```
 dEg(N) = E_ref * ( ln(N / N_ref)
                   + sqrt(ln(N / N_ref)^2 + 0.5) )   [eV]
 ```
 
-where N is |NetDoping|, N_ref = 1e17 cm^-3 and E_ref = 6.92 meV. Below
-N_ref, dEg is essentially 0. Slotboom & de Graaff's own fit uses
-E_ref = 9 mV with the same N_ref and 0.5 (as Klaassen 1991, eq. 22,
-quotes it); no paper is recorded for 6.92 meV with N_ref = 1e17.
+where N is Donors + Acceptors, N_ref = 1e17 cm^-3 and E_ref = 9 meV:
+Slotboom & de Graaff's own fit, as Klaassen (1991, eq. 22) quotes it.
+Below N_ref, dEg is essentially 0. E_ref and N_ref belong together: a
+later fit pairs 6.92 meV with N_ref = 1.3e17 (docs/provenance.md).
 
 n_i_eff = n_i * exp(dEg / (2*V_t))
 

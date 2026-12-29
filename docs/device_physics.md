@@ -129,6 +129,12 @@ and reference curves. Sweeps expose them as metrics.
   a per-element projection. Its coefficients are literature values, not fits. With
   them, the simulated transconductance of a 1 µm SKY130-like NMOS plateaus instead
   of peaking, which is the first calibration target.
+- Lombardi needs a fine mesh at the oxide. To keep electron mobility within about 5 %
+  at fields up to 0.45 MV/cm, use 1 nm there; up to 1 MV/cm, use 0.25 nm. The
+  mesher uses half of `mesh_size_um` at interfaces. On a 5 nm interface mesh the
+  mobility is about 1.8 times too high at 0.85 MV/cm
+  ([Validation](validation.md#surface-mobility)). There's no separate setting for
+  the interface size yet, so this is practical only for small devices.
 - Small-signal AC works on gates only, not ohmic or Schottky terminals.
 - SRH ignores the trap energy `Et_eV` given in material files (it assumes a
   mid-gap trap).

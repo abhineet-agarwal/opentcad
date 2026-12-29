@@ -193,7 +193,7 @@ def test_process_tables_record_what_they_give():
     assert rec.values[("Physical constants", "k_B [eV/K]")].sources == (CODATA_2018,)
 
 
-def test_slotboom_cites_only_the_values_from_slotboom_and_de_graaff():
+def test_slotboom_cites_its_values_only_while_they_are_the_published_ones():
     from opentcad.device.models.bgn import Slotboom
 
     class _DS:                                  # attach() only registers models
@@ -203,13 +203,15 @@ def test_slotboom_cites_only_the_values_from_slotboom_and_de_graaff():
     group = "Model: Slotboom bandgap narrowing"
     with recording() as rec:
         Slotboom().attach(_DS(), "d", "r", None, 300.0)
-    assert rec.values[(group, "E_ref_eV")].sources == ()
-    assert rec.values[(group, "N_ref_cm3")].sources[0].doi == "10.1016/0038-1101(76)90043-5"
-    nine = Slotboom()
-    nine.E_ref_eV = 9e-3
-    with recording() as rec:
-        nine.attach(_DS(), "d", "r", None, 300.0)
+    assert rec.values[(group, "E_ref_eV")].value == pytest.approx(9e-3)
+    for name in ("E_ref_eV", "N_ref_cm3"):
+        assert rec.values[(group, name)].sources[0].doi == "10.1016/0038-1101(76)90043-5"
     assert "9 mV" in rec.values[(group, "E_ref_eV")].sources[1].note
+    other = Slotboom()
+    other.E_ref_eV = 6.92e-3
+    with recording() as rec:
+        other.attach(_DS(), "d", "r", None, 300.0)
+    assert rec.values[(group, "E_ref_eV")].sources == ()
 
 
 # ---- records -----------------------------------------------------------------

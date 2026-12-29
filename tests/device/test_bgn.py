@@ -22,7 +22,7 @@ T_K = 300.0
 V_T = 8.617333e-5 * T_K   # eV / K * K = eV = V for 1 unit charge
 
 
-def _slotboom_ni_eff(N, n_i=9.65e9, E_ref=6.92e-3, N_ref=1e17):
+def _slotboom_ni_eff(N, n_i=9.65e9, E_ref=9.0e-3, N_ref=1e17):
     """Closed-form Slotboom n_i_eff for cross-checking DEVSIM output."""
     N = max(N, 1.0)
     ln = np.log(N / N_ref)

@@ -161,7 +161,14 @@ Milestone 3.1 — Materials database (Klaassen, Lombardi, Canali, SRH, Auger)  �
       linear Id–Vgs rms error from 0.25 to 0.09. The values are effective,
       not physical: the phonon coefficient goes to 24× its literature value
       and a systematic residual remains (−15 % to +12 % across overdrive).
-      Next: a surface Coulomb term screened by the inversion layer.
+      The literature coefficients themselves match the measured universal
+      mobility within 5 % on a fine mesh (validation/mobility); on this
+      calibration's mesh, 5 nm at the interface, they read about 2× high at
+      high field. So the fit probably absorbs a mesh error as well as missing
+      physics; a refit on a finer mesh would tell.
+      Next: a separate mesh size for interfaces, then refit; then, if a
+      residual remains near threshold, a surface Coulomb term screened by
+      the inversion layer.
 Milestone 3.2 — Advanced DEVSIM physics (surface mobility, interface traps, BGN)  ◐
       Lombardi surface mobility and Slotboom BGN done; interface traps only
       as a compact mid-gap Dit term in flat_band_shift_V (no dynamic traps).
@@ -181,8 +188,7 @@ Status against the exit, at L = 1 µm: Vth −0.1 % (max-gm) and −8.8 %
 (100 nA·W/L), SS −4.5 %, Ion −3.6 %. All three are within 10 %. Not yet
 met: "all parameters cited". Citations are now machine-read
 (opentcad.provenance) and every run lists the values it used without one:
-silicon's radiative coefficient in Si.yaml and Slotboom's E_ref in the code,
-whose 6.92 meV doesn't match Slotboom & de Graaff's 9 mV
+only silicon's radiative coefficient in Si.yaml
 (docs/provenance.md; tests/provenance keeps the list from growing). The SRH
 lifetimes, trap level and implant straggle are OpenTCAD's own values, and are
 labelled so. Most citations carried over from the files' comments still need

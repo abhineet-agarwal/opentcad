@@ -137,7 +137,7 @@ opentcad.io.load_sweep(source, *, base_dir=None) -> Sweep
 Read and check a sweep file (path) or an already-parsed dict.
 Every point's simulation file is checked; DeckError lists all problems.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L152)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L151)
 
 ## run_sweep
 
@@ -147,7 +147,7 @@ opentcad.io.run_sweep(sweep: Sweep, outdir, *, jobs: int = 1, log=None) -> Sweep
 
 Run every point and write the output folder. Returns the rows.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L318)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L317)
 
 ## Sweep
 
@@ -165,7 +165,7 @@ class opentcad.io.Sweep(
 
 A checked sweep: the base simulation file (as a dict) and every point.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L126)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L125)
 
 ### Sweep.point_deck
 
@@ -184,7 +184,7 @@ class opentcad.io.SweepResult(outdir: Path, rows: list[dict]) -> None
 A finished sweep: the output folder (``table.csv`` plus each point's
 file and results) and one row per point.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L306)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/io/sweep.py#L305)
 
 ### SweepResult.table
 
