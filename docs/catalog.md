@@ -4,7 +4,8 @@ OpenTCAD's local catalog stores versioned descriptive materials, products, lots,
 equipment and process graphs. It imports structured data, reports missing context,
 and exports reviewable snapshots and runsheets. It does not execute a process graph,
 predict tool performance, operate equipment or publish records. The broader
-[open materials platform](open_materials_platform.md) remains a proposal.
+[open materials platform](open_materials_platform.md) remains a proposal, and the
+[vision](vision.md) says how the catalog fits into it.
 
 The catalog requires the normal Pydantic and YAML dependencies; no simulator or LLM
 service is needed for import, check or export. From a checkout, use `python -m

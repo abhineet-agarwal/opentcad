@@ -1,3 +1,7 @@
+> **Historical notes.** This is the original survey of which open tools to build on. Some of
+> it is out of date. For the current direction see [docs/vision.md](docs/vision.md), and
+> for the plan see [PHASES.md](PHASES.md).
+
 Layer 0 — Geometry and Meshing
 Gmsh — reuse as-is. The Python API is mature, it handles boolean geometry operations (critical for defining implant boxes, gate stacks, isolation regions), supports 2D and 3D unstructured tetrahedral meshes, and outputs to VTK natively. The gmsh.model.occ kernel provides the boolean solid geometry primitives needed for semiconductor structure definition. You want to wrap this, not replace it.
 meshwell — reuse as-is for 2D. Developed at Google for silicon photonics pn-junction simulation with DEVSIM, it greatly facilitates the definition of meshes over freeform planar geometries characteristic of emerging integration platforms, and is used conjointly with DEVSIM for semiconductor simulations. It's your proof that this exact integration path works; you're extending it from photonics to general CMOS. Illinois

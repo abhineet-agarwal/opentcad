@@ -10,6 +10,10 @@ joins established open tools ([Gmsh](https://gmsh.info),
 one data contract, the `MeshField`. Every stage can be inspected, replaced or
 extended.
 
+The aim is one place where anyone can simulate semiconductors and materials, and
+where anyone can add what's missing by describing it to an LLM. The [vision](vision.md)
+explains the idea and how much of it exists today.
+
 ```python
 from opentcad.geometry.formats import Material
 from opentcad.geometry.structure import Structure
@@ -35,6 +39,7 @@ V, I = solver.iv_sweep("anode", "cathode", v_start=0.0, v_end=0.7, v_step=0.05)
 | Understand how a transistor works, with a simulated SKY130 one | [How it works](explained/README.md) |
 | Understand the building blocks | [Concepts](concepts.md) |
 | Drive it from an AI agent or a program | [Agents and MCP](agents.md) |
+| See where the project is going | [Vision](vision.md) |
 | Look up a class or function | [API reference](api/README.md) |
 | Contribute | [Contributing](contributing.md) |
 
@@ -81,3 +86,6 @@ OpenTCAD is at version 0.1.0, its first, and is not yet on PyPI. Phases 0–2 of
 Phase 3, calibration against PDK data, is in progress: the calibrated SKY130
 NMOS matches the model card's threshold, swing and on-current within 10 %.
 [Validation](validation.md) lists what is checked and what is not.
+
+Next is Phase 5: adding materials, models and measurements by conversation, kept in a
+library that loads every time. It isn't built yet.

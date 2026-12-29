@@ -1,5 +1,25 @@
 # OpenTCAD Phases
 
+## Where this is going
+
+OpenTCAD should become the one place anyone goes to simulate semiconductors and
+materials. Anyone can add a material, physics model, process step, equipment or
+calibration data by describing it to an LLM; what they add is checked, keeps its
+source and stays in the software. [docs/vision.md](docs/vision.md) explains this
+and the rules it follows.
+
+| Phases | What they give | Status |
+|---|---|---|
+| 0–2a | A working process → device simulator | Complete |
+| 3 | Agreement with real data, every value cited | In progress |
+| 4 | Files, CLI, GUI, plugins, agent tools, documentation | Mostly done |
+| 5 | Add anything by conversation, and it stays | **Next** |
+| 6 | A shared library, so additions reach everyone | Planned |
+| 7 | More physics and more solvers | Planned |
+
+Phase 5 comes next because the later phases depend on it. The rest of Phase 3 can go on
+alongside it, and individual Phase 7 models can be added at any time.
+
 ## Cross-cutting application milestone — microrobot/PV foundation
 
 The current implementation adds prescribed Beer-Lambert generation to the
@@ -172,8 +192,8 @@ at one gate length and 300 K, not measured silicon.
 
 Exit: NMOS Vth/Ion/SS within 10% of SKY130. All parameters cited.
 
-## Phase 4 — Community (Ongoing)
-Documentation and tutorials, NEGF extension (NanoTCAD ViDES), GDS import.
+## Phase 4 — Tooling and community (Ongoing)
+Documentation and tutorials, GDS import. (The NEGF extension moved to Phase 7.)
 GDS import, documentation, a plugin system, a CLI and packaging were brought
 forward as a tooling track right after Phase 2.
 Tooling progress: plugin system ✓ (opentcad.plugins, docs/plugins.md);
@@ -195,4 +215,103 @@ analyses fixed and every candidate kept as evidence. A local model can draft
 the plan; drafting never runs it, and the model's open questions block a run
 until they are resolved. Not in this slice:
 changing topology, new process models. Open: a global or gradient-based
-search, candidates in parallel.
+search, candidates in parallel. Agent interface ✓ (opentcad.agent, JSON
+command output and `opentcad mcp`, docs/agents.md): an LLM can write, check, run
+and read simulations. It can't yet add materials or models; that is Phase 5.
+
+## Phase 5 — Add anything by conversation
+Status: next. Not started.
+Goal: someone who writes no Python describes an addition to an LLM, reviews a
+checked draft and accepts it. Every later simulation can use it.
+
+Already in place: the registries and data folders (opentcad.plugins), strict
+material files with machine-read citations, per-run provenance, the revisioned
+private catalog, and the MCP server. Missing: everything that lets an
+LLM add rather than use.
+
+Milestone 5.0 — Materials defined by data
+      The materials a region can use are a fixed enum (`Material` in
+      geometry/formats.py), so a new one needs a code change. Take the list from
+      the material files instead. Saved MeshField files store the enum's numbers
+      and must still load.
+Milestone 5.1 — A library that stays
+      A folder of accepted additions that loads by itself in every session. Today
+      a registered data folder lasts for one Python session unless it is packaged
+      as a plugin. Each change is a new revision, runs record which revision they
+      used, and shipped data is never edited or overridden. Reuse the
+      catalog's revisioned store if it fits.
+Milestone 5.2 — Materials, from start to finish
+      Four operations: propose, check, test, accept. Offer them in opentcad.agent, the
+      CLI and the MCP server, so the same steps work without an LLM.
+        * A proposal gives each value with its unit, source and the quoted passage
+          it came from. The user's words, the source's and the LLM's own
+          assumptions are kept apart.
+        * If a value came from a page or paper, code checks that the number is in
+          the quoted text and converts the units. The LLM does neither.
+        * The test is a small simulation suited to the material: a capacitor for
+          an insulator, a diode for a semiconductor.
+        * Only the user accepts. Until then, no normal run can use the draft.
+      Start with materials that need only data: gate dielectrics, then a single
+      bulk semiconductor.
+Milestone 5.3 — Physics models as equations
+      A model as a data file: an equation, cited parameters and its range of
+      validity. DEVSIM already takes its equations as text and
+      differentiates them itself. A strict parser accepts only known variables and
+      functions, so nothing in the file runs as Python. Mobility and
+      recombination first. Each model is compared with a published curve or an
+      analytic limit before it is accepted.
+Milestone 5.4 — Measurements and calibration
+      Add a measured curve with its sample, method and units. Run a fit
+      (opentcad.calibrate) from the conversation, and save it as a new revision
+      with its residuals and the conditions it holds for.
+Milestone 5.5 — Process and equipment
+      Catalog drafting through the MCP server, not only the local model. Dopant
+      tables through the same steps as materials. Recipes that run in the
+      order written: today every topography step runs before every doping step,
+      so a real flow can't always be simulated.
+
+Exit: through the MCP server, and without writing Python, a user adds
+(a) a cited dielectric that isn't on today's list, (b) a mobility model given as an
+equation, and (c) a measured curve with a fit. After a restart, a new simulation uses
+all three, and `opentcad sources` shows each one's source, revision and label.
+A wrong unit, a number missing from its quoted source and a name clash are each
+refused with a message that says how to fix it.
+
+## Phase 6 — A shared library
+Status: planned.
+Goal: an addition made by one person can reach everyone.
+
+Milestone 6.1 — A public library in a git repository. A contribution is a pull
+      request: automatic checks run first, then a person reviews it.
+Milestone 6.2 — `propose`: turn an accepted private addition into a contribution,
+      after showing exactly what would be shared and under which licence. Never
+      automatic.
+Milestone 6.3 — Get and pin library versions, so a run can be repeated later and
+      offline.
+Milestone 6.4 — Labels that show how far to trust an entry: `draft`,
+      `schema_checked`, `numerically_verified`, `calibrated`,
+      `independently_validated`. Each is tied to a revision and its evidence.
+      Conflicting values from different sources can both be kept.
+Milestone 6.5 — Search by material, property and conditions, from the LLM, the CLI
+      and the GUI.
+
+Exit: someone outside the project adds a material by conversation, it is reviewed
+and merged, and a third person finds and uses it with its source and label intact.
+
+## Phase 7 — More physics, more solvers
+Status: planned.
+Goal: widen what "anything" covers. New data can't add missing physics.
+
+Milestone 7.1 — Each solver states what it can do: equations, dimensions,
+      materials, analyses. A request no solver fits is refused, naming what is
+      missing.
+Milestone 7.2 — More physics in the current solver: heterojunctions, tunnelling,
+      polarization, self-heating. Each is its own piece of work with its own check.
+Milestone 7.3 — More solvers behind the same files: NEGF (NanoTCAD ViDES) for
+      quantum transport, ViennaPS for etching and deposition, then thermal,
+      optical and mechanical solvers as contributors need them.
+Milestone 7.4 — 3-D structures.
+
+Exit, for each addition: its equations are documented, a test compares it with a
+published or analytic result, and at least one unsupported request is shown to be
+refused.

@@ -1,6 +1,7 @@
 # Table of contents
 
 * [OpenTCAD](README.md)
+* [Vision](vision.md)
 
 ## Getting started
 

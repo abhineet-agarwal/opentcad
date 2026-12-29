@@ -5,6 +5,9 @@ Thanks for helping. The full contributor guide is
 the ground rules, how to add materials, dopants, steps, analyses and models, how
 the documentation is built, and open problems that make good first contributions.
 
+OpenTCAD is heading towards additions made by conversation with an LLM; see the
+[vision](docs/vision.md). Work on that is especially welcome.
+
 The short version:
 
 1. `pip install -e ".[dev,topography,gui]"`, then `pytest tests -q -m "not slow"`.

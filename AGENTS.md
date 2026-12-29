@@ -14,6 +14,10 @@ The repository owner requests Astra orchestration with Sol execution.
 - Delegate substantive implementation, simulations, extraction, documentation
   edits, formatting and routine checks to `gpt-6.1-sol` workers. Specify the model
   explicitly when spawning so workers do not inherit Astra accidentally.
+- Plan towards [docs/vision.md](docs/vision.md): anyone adds materials, physics,
+  process, equipment or calibration data by talking to an LLM, and it stays in
+  the software. `PHASES.md` has the milestones; Phase 5 is next. Its rules (sources,
+  nothing overwritten, private by default, data before code) bind new work.
 - Give workers bounded tasks, file ownership and concrete acceptance criteria.
   Coordinate shared-file edits and review their evidence before accepting work.
 - If the current root conversation is running Sol, delegate planning/review to

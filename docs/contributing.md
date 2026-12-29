@@ -4,6 +4,11 @@ OpenTCAD is built to be continued by others. This guide is everything you need
 to make a change that will be accepted: how to set up, the ground rules, how to
 add each kind of extension, and where help is most useful.
 
+The long-term aim is that adding something takes a conversation, not a code change
+([Vision](vision.md)). Until that is built, additions are made as described here. Using
+an LLM to write them is fine: the [ground rules](#ground-rules) are the same, and you
+are responsible for checking each value against its source.
+
 ## Set up
 
 ```bash
@@ -68,10 +73,13 @@ people contribute.
 6. **Extend through the registries.** New steps, analyses, physics models,
    metrics and data go through `opentcad.plugins`, as the built-ins do
    ([Plugins](plugins.md)).
-7. **Check files, don't trust them.** Simulation files and catalog imports
+7. **Prefer data to code.** If an addition can be a data file, make it one: it can be
+   checked without running it, and an LLM can draft it safely. When you add a kind
+   of extension, ask what it would take for someone to add one without writing Python.
+8. **Check files, don't trust them.** Simulation files and catalog imports
    reject unknown keys and report every problem with its location. Keep new
    fields checkable.
-8. **Update the docs with the code.** If behaviour changes, change the relevant
+9. **Update the docs with the code.** If behaviour changes, change the relevant
    page, regenerate the API reference, and add a
    [CHANGELOG](https://github.com/abhineet-agarwal/opentcad/blob/main/CHANGELOG.md) entry when results can change.
 
@@ -120,8 +128,17 @@ sure `opentcad check` passes.
 
 ## Good places to start
 
-Real gaps, roughly from smallest to largest. Each is documented in the relevant
-"Limits" section.
+**Working towards the vision.** These are the first steps of
+[Phase 5](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md#phase-5--add-anything-by-conversation), in order:
+
+1. **Materials defined by data:** take the list of region materials from the material
+   files, not the fixed `Material` enum. Saved meshes must still load.
+2. **A library that stays:** a folder of accepted additions that loads in every session.
+3. **Propose, check, test and accept a material,** as functions in `opentcad.agent`, then
+   as CLI commands and MCP tools.
+
+**Physics and tooling.** Real gaps, roughly from smallest to largest. Each is
+documented in the relevant "Limits" section.
 
 - **SRH trap level:** `Et_eV` in material files is ignored, and SRH assumes a
   mid-gap trap. Use it for n₁ and p₁, with a test against the analytic SRH rate.

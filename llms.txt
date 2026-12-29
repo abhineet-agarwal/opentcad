@@ -33,6 +33,10 @@ bottom first, the substrate first. A contact on an insulator is a gate.
 OpenTCAD solves Poisson and drift-diffusion. It has no tunnelling through
 insulators, ferroelectrics, phase change or magnetism.
 
+There are no tools yet for adding materials, models or measured data. Materials are
+cited YAML files and models are Python plugins (see Contributing and Writing plugins).
+Never invent a value or a citation: leave the value uncited and say so.
+
 ## Docs
 
 - [Agents and MCP](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/agents.md): the CLI's JSON output, the MCP tools, jobs and units
@@ -51,5 +55,7 @@ insulators, ferroelectrics, phase change or magnetism.
 
 ## Optional
 
+- [Vision](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/vision.md): where the project is going, and what isn't built yet
+- [Contributing](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/contributing.md): how to add a material, dopant, step or model
 - [Python API reference](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/api/README.md)
 - [Writing plugins](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/plugins.md): new process steps, analyses, models and metrics
