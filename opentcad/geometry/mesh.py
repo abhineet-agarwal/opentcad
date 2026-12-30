@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pyvista as pv
 from .formats import Material
+from .gmsh_thread import on_gmsh_thread
 
 #: Layers that get graded rows (``interface_size_um``) where they meet an insulator.
 SEMICONDUCTORS = frozenset({Material.SI, Material.POLY_SI, Material.SIGE, Material.GAN,
@@ -79,6 +80,7 @@ def interface_rows(structure, mesh_size_um: float, interface_size_um: float):
     return rows_um, strips
 
 
+@on_gmsh_thread
 def build_2d_mesh(structure, mesh_size_um: float = 0.05,
                   interface_size_um: float | None = None) -> pv.UnstructuredGrid:
     """Generate a 2D triangular mesh for the given Structure.

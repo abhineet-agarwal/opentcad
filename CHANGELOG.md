@@ -12,6 +12,13 @@
   against SkyWater's measured long transistors. The literature coefficients are 2 to 14 % low
   at zero body bias, and up to 22 % low at −1.8 V.
 
+### Fixed
+
+- **The GUI could crash on the second or third run.** Gmsh crashes the whole process when it is
+  used from one short-lived thread after another, and the GUI runs each click in a new
+  thread. Meshing outside the main thread now happens on one permanent thread. Scripts and the
+  command line weren't affected.
+
 ### Changed
 
 - **The SKY130 calibration is redone.** The one in 0.1.0 and earlier was wrong: its mesh was

@@ -32,6 +32,7 @@ import numpy as np
 import pyvista as pv
 
 from opentcad.geometry.formats import Material, MeshField
+from opentcad.geometry.gmsh_thread import on_gmsh_thread
 
 from .simulator import TopographyState, extract_surface_polyline
 
@@ -110,6 +111,7 @@ def _resample_polyline_uniform(xs: np.ndarray, ys: np.ndarray, n: int
     return xg, yg
 
 
+@on_gmsh_thread
 def topography_to_meshfield(state: TopographyState,
                             mesh_size_um: float = 0.05,
                             n_samples: int = 64) -> MeshField:

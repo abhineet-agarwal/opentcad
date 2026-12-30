@@ -336,7 +336,7 @@ can consume directly.
 - `mesh_size_um`: gmsh characteristic element size [um].
 - `n_samples`: number of samples per material-top polyline. 64 is enough for smooth curved surfaces at MVP resolution — bumped up automatically if a layer polyline has more raw nodes.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/topography/mesh_bridge.py#L113)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/gmsh_thread.py#L114)
 
 ## TopographyState
 
