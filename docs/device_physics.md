@@ -41,7 +41,7 @@ complements the compact `flat_band_shift_V`.
 |---|---|---|
 | Mobility | `ConstantMobility` | Default; the file's `mobility_constant` |
 | Mobility | `Klaassen` | Unified low-field bulk mobility (1992), clustering and carrier–carrier scattering |
-| Mobility | `Canali` | High-field velocity saturation; wraps any base model. `driving_force="quasi_fermi"` (default): the quasi-Fermi-potential gradient along each mesh edge, so a MOSFET's vertical gate field doesn't count; it tends to the field where the carrier density is far below `density_ref_cm3` (default 10¹⁵, a numerical choice). `"efield"`: the field along each edge, which overstates saturation on oblique channel edges (SKY130 Ion −38 % vs −3.6 %) |
+| Mobility | `Canali` | High-field velocity saturation; wraps any base model. `driving_force="quasi_fermi"` (default): the quasi-Fermi-potential gradient along each mesh edge, so a MOSFET's vertical gate field doesn't count; it tends to the field where the carrier density is far below `density_ref_cm3` (default 10¹⁵, a numerical choice). `"efield"`: the field along each edge, which overstates saturation on oblique channel edges (36 % less Ion in a SKY130 NMOS; within 1 % on regular `interface_size_um` rows) |
 | Mobility | `Lombardi` | Surface mobility at Si/SiO₂ (bulk + acoustic phonon + surface roughness). `e_normal_axis="y"` (default), `"x"` or `"magnitude"`. Coefficients from the material file's `mobility_lombardi` block (Si.yaml: Darwish 1997) |
 | Recombination | `SRH` | Default; lifetimes from the file; mid-gap trap (n₁ = p₁ = n_i). The file's `Et_eV` is not used yet |
 | Recombination | `Auger` | Dominates above ~10¹⁸ cm⁻³ |
@@ -127,8 +127,9 @@ and reference curves. Sweeps expose them as metrics.
   (needs edge-aware |J_n|, |J_p|).
 - Lombardi's interface normal is a global axis per region; curved interfaces need
   a per-element projection. Its coefficients are literature values, not fits. With
-  them, the simulated transconductance of a 1 µm SKY130-like NMOS plateaus instead
-  of peaking, which is the first calibration target.
+  them, a simulated 1 µm SKY130-like NMOS is within about 5 % of SkyWater's linear current;
+  against measured silicon the mobility reads up to 22 % low at high field and body bias
+  ([Validation](validation.md#measured-sky130-transistors)).
 - Lombardi needs a fine mesh at the oxide: the field changes within a nanometre or two.
   Set `interface_size_um` to 0.00025 (0.25 nm) to get electron mobility within about 5 % up to
   1 MV/cm. Without it the mesher uses half of `mesh_size_um` there; at 5 nm the mobility is

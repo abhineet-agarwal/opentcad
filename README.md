@@ -128,8 +128,9 @@ with analytic results and published references; the
 [validation record](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/validation.md) gives the checks and their limits.
 
 PDK calibration is in progress. The SKY130 comparison uses a 1 µm NMOS at 300 K
-and a compact model as its reference. Its fitted mobility parameters are
-effective values; it is not a calibration against measured silicon. Topography
+and a compact model as its reference; threshold, swing and on-current are within 10 %.
+The fitted mobility stays close to published values, and is up to 19 % below measured
+SKY130 silicon at high field and body bias. Topography
 models have not been checked against measured profiles, and avalanche breakdown
 is qualitative. Adding materials or models by conversation, and a shared library,
 are planned but not built. See the [roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md).

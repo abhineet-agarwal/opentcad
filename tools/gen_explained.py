@@ -172,6 +172,7 @@ def compute() -> dict:
     N["vsat_e"] = sci(si_params.velocity_saturation.vsat_e_cm_s, 2, "cm/s")
     N["n_nodes"] = f"{mf.n_points:,}".replace(",", " ")
     N["mesh"] = fix(cal.MESH_UM * 1e3, 0, "nm")
+    N["mesh_interface"] = fix(cal.INTERFACE_UM * 1e3, 2, "nm")
     A["cut_channel"] = {"z_um": _rounded(zc), "Nd": _rounded(c["Nd"]), "Na": _rounded(c["Na"])}
     A["cut_source"] = {"z_um": _rounded(zs), "Nd": _rounded(s["Nd"]), "Na": _rounded(s["Na"])}
     A["xj_um"] = xj
@@ -298,14 +299,12 @@ def compute() -> dict:
         lit = getattr(lom, short)
         N[f"mob_{short}_lit"] = sci(lit, 2) if abs(lit) > 100 else fix(lit, 2)
         N[f"mob_{short}_fit"] = sci(p["fitted"], 2) if abs(lit) > 100 else fix(p["fitted"], 3)
-        N[f"mob_{short}_ratio"] = f"{p['fitted'] / lit:.2g}"
-    lit_row = next(r for r in calj["scan"]["rows"]
-                   if abs(r["values"]["mobility_lombardi.C_e"] - lom.C_e) < 1
-                   and abs(r["values"]["mobility_lombardi.delta_e"] / lom.delta_e - 1) < 1e-6)
+        N[f"mob_{short}_ratio"] = f"{p['fitted'] / lit:.2f}"
+    lit_res = np.asarray(calj["sensitivity"]["base"])          # the published coefficients
     res = np.asarray(mob["residuals"])
     A["mobility"] = {"overdrive_V": mob["target"]["overdrive_V"],
-                     "literature": _rounded(lit_row["residuals"]), "fitted": _rounded(res)}
-    N["mob_rms_lit"] = fix(lit_row["rms"], 3)
+                     "literature": _rounded(lit_res), "fitted": _rounded(res)}
+    N["mob_rms_lit"] = fix(float(np.sqrt(np.mean(lit_res ** 2))), 3)
     N["mob_rms_fit"] = fix(mob["fit"]["rms"], 3)
     N["mob_res_low"] = pct(float(res.min()), 0)
     N["mob_res_high"] = pct(float(res.max()), 0)
@@ -520,7 +519,7 @@ def _figures(data: dict) -> None:
                 label="fitted coefficients")
         ax.set_xlabel("gate voltage above threshold (V)")
         ax.set_ylabel("current vs SkyWater (%)")
-        ax.legend(loc="lower right")
+        ax.legend(loc="upper right")
         _save(fig, "mobility", theme)
         plt.close(fig)
 

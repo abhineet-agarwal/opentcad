@@ -10,9 +10,9 @@ the surface mobility:
     E_eff  = (Q_dep + Q_inv / 2) / eps_si,   Q_dep = C_ox (Vt - V_FB - 2 phi_F)
 
 Vt is the linear extrapolation at peak gm (Vgs intercept minus Vds/2). The model
-column is Lombardi(base=Klaassen()) with Si.yaml's literature coefficients, on the
-column of ``validation.mobility.universal`` at the channel's doping. Nothing is
-fitted to these measurements.
+column is Lombardi(base=Klaassen()) on the column of ``validation.mobility.universal``
+at the channel's doping, with Si.yaml's literature coefficients and with the ones
+calibrate.py fits to SkyWater's model card. Nothing is fitted to these measurements.
 
 The extraction is approximate: C_ox comes from the model card's electrical oxide
 thickness, and the channel doping from the body-effect calibration; an error in
@@ -27,8 +27,9 @@ from pathlib import Path
 
 import numpy as np
 
-from validation.mobility.universal import compare, universal_electron
+from validation.mobility.universal import compare
 from validation.sky130 import vth_check as v
+from validation.sky130.calibrate import RESULT_JSON
 
 MEASURED_JSON = Path(__file__).resolve().parent / "nfet_01v8_measured.json"
 CHANNEL_NA_CM3 = 8e17                    # the calibrated profile's flat top (README.md)
@@ -60,11 +61,17 @@ def measured_mobility(device: dict, vgs, vds: float) -> list[dict]:
     return out
 
 
-def model_curve() -> tuple[np.ndarray, np.ndarray]:
-    """The model's ``(E_eff [MV/cm], mu_eff [cm2/Vs])`` at the channel's doping."""
+def model_curve(fitted: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """The model's ``(E_eff [MV/cm], mu_eff [cm2/Vs])`` at the channel's doping, with
+    the literature coefficients or those ``fitted`` to the model card."""
+    from opentcad.calibrate import apply_overrides
     from opentcad.device.models import Klaassen, Lombardi
     from opentcad.materials.database import load_material
-    rows = compare(load_material("Si"), Lombardi(base=Klaassen()), na_cm3=CHANNEL_NA_CM3,
+    values = {}
+    if fitted:
+        fit = json.loads(RESULT_JSON.read_text())["mobility"]["fit"]
+        values = {p["name"]: p["fitted"] for p in fit["parameters"]}
+    rows = compare(apply_overrides(load_material("Si"), values), Lombardi(base=Klaassen()), na_cm3=CHANNEL_NA_CM3,
                    mesh_um=0.004, interface_um=0.00025,
                    vgate=(1.5, 1.8, 2.1, 2.4, 2.8, 3.2))
     return (np.array([r["E_eff_MV_cm"] for r in rows]), np.array([r["mu_cm2_Vs"] for r in rows]))
@@ -84,16 +91,17 @@ def errors(device: dict, data: dict, model) -> list[dict]:
 
 def main() -> None:
     data = json.loads(MEASURED_JSON.read_text())
-    model = model_curve()
-    print("model: " + "  ".join(f"{e:.2f} MV/cm {m:.0f}" for e, m in zip(*model)))
+    models = {"literature": model_curve(), "fitted": model_curve(fitted=True)}
+    for name, model in models.items():
+        print(f"{name}: " + "  ".join(f"{e:.2f} MV/cm {m:.0f}" for e, m in zip(*model)))
     for device in data["devices"]:
-        rows = errors(device, data, model)
-        for vbs in sorted({r["Vbs_V"] for r in rows}, reverse=True):
-            print(f"W/L {device['W_um']:g}/{device['L_um']:g} um, Vbs {vbs:g} V: " + "  ".join(
-                f"{r['E_eff_MV_cm']:.2f} MV/cm {r['mu_cm2_Vs']:.0f} (model "
-                f"{100 * r['rel_error']:+.0f} %, universal "
-                f"{100 * (universal_electron(r['E_eff_MV_cm'] * 1e6) / r['mu_cm2_Vs'] - 1):+.0f} %)"
-                for r in [r for r in rows if r["Vbs_V"] == vbs][::3]))
+        for name, model in models.items():
+            rows = errors(device, data, model)
+            for vbs in sorted({r["Vbs_V"] for r in rows}, reverse=True):
+                err = [100 * r["rel_error"] for r in rows if r["Vbs_V"] == vbs]
+                print(f"W/L {device['W_um']:g}/{device['L_um']:g} um, Vbs {vbs:g} V, {name}: "
+                      f"{max(err):+.1f} to {min(err):+.1f} %, rms "
+                      f"{np.sqrt(np.mean(np.square(err))):.1f} %")
 
 
 if __name__ == "__main__":

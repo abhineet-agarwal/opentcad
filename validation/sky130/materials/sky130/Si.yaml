@@ -50,13 +50,13 @@ mobility_klaassen:
   s7: 0.72169
 mobility_lombardi:
   B_e: 3.61e7
-  C_e: 417364.7183869161
+  C_e: 18532.94874444745
   tau_e: 0.0233
   kappa_e: 1.7
-  A_e: 2.594488950997648
+  A_e: 2.591125129662778
   alpha_e: 6.85e-21
   eta_e: 0.0767
-  delta_e: 5.939001540840966e+17
+  delta_e: 4.1320821526377165e+18
   B_h: 1.51e7
   C_h: 4.18e3
   tau_h: 0.0119
@@ -88,21 +88,22 @@ calibration:
     L = 1 µm, W = 10 µm, Vds = 50 mV, 300 K
   fitted:
     mobility_lombardi.C_e:
-      value: 417400.0
+      value: 18530.0
       literature: 17000.0
-      fit_started_at: 51000.0
+      fit_started_at: 17000.0
     mobility_lombardi.delta_e:
-      value: 5.939e+17
+      value: 4.132e+18
       literature: 3.58e+18
-      fit_started_at: 7.16e+17
+      fit_started_at: 3.58e+18
     mobility_lombardi.A_e:
-      value: 2.594
+      value: 2.591
       literature: 2.58
       fit_started_at: 2.58
   fitted_with: validation/sky130/calibrate.py
   result: validation/sky130/calibration.json
   valid_for: Lombardi(base=Klaassen()) on the calibrated NMOS of validation/sky130/calibrate.py
-    (B 10 keV, 4.99e+12 cm-2, 204 s at 1000 C), 10 nm mesh, 300 K
+    (B 10 keV, 4.73e+12 cm-2, 240 s at 1000 C), 10 nm mesh with
+    0.25 nm rows at the oxide, 300 K
   notes: 'Effective values: they absorb poly depletion, quantum confinement, the real
     implant and thermal history and series-resistance differences, which the simulation
     leaves out.'

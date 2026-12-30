@@ -75,8 +75,8 @@ at work:
 | Peak gm at {{ vds_lin }} | {{ calibrated_gm }} | {{ sky_gm }} |
 | Gate voltage at the peak | {{ calibrated_vgm }} | {{ sky_vgm }} |
 
-The peaks are close in height ({{ calibrated_gm_err }}) but not in position.
-OpenTCAD's mobility falls off with gate field later than SkyWater's model does.
+The peaks are close in height ({{ calibrated_gm_err }}) and in position. OpenTCAD's
+mobility starts to fall off at a slightly higher gate voltage than SkyWater's model.
 
 ## At the supply voltage: velocity saturation
 
@@ -98,14 +98,11 @@ triangular mesh, and costs most of that agreement
 ## Where OpenTCAD's results differ
 
 - **A model, not silicon.** The reference is SkyWater's model card at its typical
-  corner. How well that card matches real SKY130 wafers is outside this
-  comparison.
-- **Fitted mobility.** The mobility coefficients were fitted to these curves, and
-  one of them ended far from its published value. They are effective values
+  corner. The mobility alone is also checked against measured transistors
+  ([Validation](../validation.md#measured-sky130-transistors)).
+- **Fitted mobility.** Three mobility coefficients were fitted to the linear curve.
+  They stay close to their published values
   ([What the calibration changed](calibration.md#stage-2-surface-mobility)).
-- **The gm peak sits too high**, at {{ calibrated_vgm }} against {{ sky_vgm }}:
-  the fitted mobility still doesn't fall off with the gate field the way
-  SkyWater's model does.
 - **One transistor.** Only {{ L }} at {{ T }} is compared. Short transistors need
   the pocket implants the simulation leaves out
   ([How the process builds the transistor](building-the-transistor.md#where-opentcads-results-differ)).

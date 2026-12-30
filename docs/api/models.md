@@ -75,8 +75,9 @@ The driving force F on each mesh edge is one of:
 * ``"efield"``: the electric field along the edge (the earlier
   default). On a mesh whose edges are not aligned with the current, oblique
   edges in a MOSFET channel pick up the vertical gate field, so
-  saturation is overstated: in the SKY130 NMOS check Ion is 38 % low
-  with it and 3.6 % low with ``"quasi_fermi"``.
+  saturation is overstated: a SKY130 NMOS on such a mesh gave 36 %
+  less Ion than with ``"quasi_fermi"``. On regular rows at the oxide
+  (``interface_size_um``) the two agree within 1 %.
 
 For ``"quasi_fermi"`` both densities in the logarithm are offset by
 ``density_ref_cm3``. Where the carrier density is well above it the
@@ -189,7 +190,7 @@ derivative wrt ``Potential`` at each node is finite but
 averaging to edges smooths out the step; Newton converges.
 ```
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/device/models/mobility.py#L316)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/device/models/mobility.py#L317)
 
 ### Lombardi.requires_carriers
 

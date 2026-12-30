@@ -95,8 +95,9 @@ def test_calibrated_electrostatics_match_the_body_effect():
     assert rec["target"]["Vth_lin_cc_V"] == vth_ref.tolist()
     # The 1-D model reproduces what was recorded and agrees with the 2-D check.
     assert np.allclose(cal.body_effect_1d(rec["design"], vbs), rec["Vth_1d_V"], atol=1e-6)
-    assert np.max(np.abs(np.subtract(rec["Vth_2d_V"], rec["Vth_1d_V"]))) < 0.01
-    # Two stand-in parameters can't follow SkyWater's curvature exactly (18.7 mV
+    offset = rec["fit_1d"]["offset_2d_minus_1d_V"]
+    assert np.max(np.abs(np.subtract(rec["Vth_2d_V"], rec["Vth_1d_V"]) - offset)) < 0.01
+    # Two stand-in parameters can't follow SkyWater's curvature exactly (15.8 mV
     # rms when recorded), but they remove most of the Phase 2 stand-in's error.
     rms_p2 = np.sqrt(np.mean((np.asarray(rec["phase2"]["Vth_2d_V"]) - vth_ref) ** 2)) * 1e3
     assert rec["rms_2d_mV"] < 25.0 and rms_p2 > 5 * rec["rms_2d_mV"]
@@ -139,3 +140,20 @@ def test_recorded_report_meets_the_phase3_exit_metrics():
     report = json.loads(cal.RESULT_JSON.read_text())["report"]["calibrated"]["metrics"]
     for key in ("Vth_lin_ELR_V", "Vth_lin_cc_V", "SS_min_mV_per_dec", "Ion_sat_A_per_um"):
         assert abs(report[key]["rel_error"]) < 0.10, key
+
+
+def test_the_fit_stays_near_the_published_coefficients():
+    """On a fine mesh with sound contacts the literature values are nearly enough.
+    An earlier fit put C_e at 24 times its literature value to hide a mesh error."""
+    rec = _recorded()
+    assert rec["mobility"]["interface_size_um"] <= 0.00025
+    assert np.sqrt(np.mean(np.square(rec["sensitivity"]["base"]))) < 0.05
+    for p in rec["mobility"]["fit"]["parameters"]:
+        assert p["fitted"] / p["initial"] == pytest.approx(1.0, abs=0.2), p["name"]
+
+
+def test_the_contacts_sit_on_n_type_silicon():
+    mf = cal.build_meshfield(cal.calibrated_design())
+    for c in mf.contacts:
+        if c.name in ("source", "drain"):
+            assert np.all((mf.Nd - mf.Na)[c.boundary_nodes] > 1e19)

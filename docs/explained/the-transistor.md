@@ -36,7 +36,7 @@ is larger, because the depletion capacitance takes part of each gate volt
 (Taur & Ning, ch. 3):
 
 - SkyWater's model: 84.7 mV/dec
-- OpenTCAD: 80.9 mV/dec, −4.5 % from SkyWater's
+- OpenTCAD: 80.6 mV/dec, −4.9 % from SkyWater's
 
 ## The threshold voltage
 
@@ -46,8 +46,8 @@ rules give two numbers:
 
 | Rule | OpenTCAD | SkyWater | Difference |
 |---|---|---|---|
-| Extrapolate the linear current from its steepest point (max-gm) | 0.591 V | 0.592 V | −0.1 % |
-| The gate voltage where the current reaches 100 nA × W/L (100 nA/µm of width here) | 0.499 V | 0.547 V | −8.8 % |
+| Extrapolate the linear current from its steepest point (max-gm) | 0.565 V | 0.592 V | −4.6 % |
+| The gate voltage where the current reaches 100 nA × W/L (100 nA/µm of width here) | 0.514 V | 0.547 V | −6.0 % |
 
 Both rules run on both curves, the same way
 ([calibrate.py](https://github.com/abhineet-agarwal/opentcad/blob/main/validation/sky130/calibrate.py)).
@@ -72,11 +72,11 @@ at work:
 
 | | OpenTCAD | SkyWater |
 |---|---|---|
-| Peak gm at 50 mV | 14.3 µS/µm | 13.7 µS/µm |
-| Gate voltage at the peak | 1.08 V | 0.82 V |
+| Peak gm at 50 mV | 13.7 µS/µm | 13.7 µS/µm |
+| Gate voltage at the peak | 0.86 V | 0.82 V |
 
-The peaks are close in height (+4.3 %) but not in position.
-OpenTCAD's mobility falls off with gate field later than SkyWater's model does.
+The peaks are close in height (+0.3 %) and in position. OpenTCAD's
+mobility starts to fall off at a slightly higher gate voltage than SkyWater's model.
 
 ## At the supply voltage: velocity saturation
 
@@ -89,7 +89,7 @@ along the channel ([Device physics](../device_physics.md)).
 The **on-current**, at 1.8 V on both gate and drain:
 
 - SkyWater's model: 139.6 µA/µm
-- OpenTCAD: 134.5 µA/µm, −3.6 % from SkyWater's
+- OpenTCAD: 150.4 µA/µm, +7.7 % from SkyWater's
 
 Driving velocity saturation by the electric field instead overstates it on a
 triangular mesh, and costs most of that agreement
@@ -98,14 +98,11 @@ triangular mesh, and costs most of that agreement
 ## Where OpenTCAD's results differ
 
 - **A model, not silicon.** The reference is SkyWater's model card at its typical
-  corner. How well that card matches real SKY130 wafers is outside this
-  comparison.
-- **Fitted mobility.** The mobility coefficients were fitted to these curves, and
-  one of them ended far from its published value. They are effective values
+  corner. The mobility alone is also checked against measured transistors
+  ([Validation](../validation.md#measured-sky130-transistors)).
+- **Fitted mobility.** Three mobility coefficients were fitted to the linear curve.
+  They stay close to their published values
   ([What the calibration changed](calibration.md#stage-2-surface-mobility)).
-- **The gm peak sits too high**, at 1.08 V against 0.82 V:
-  the fitted mobility still doesn't fall off with the gate field the way
-  SkyWater's model does.
 - **One transistor.** Only 1 µm at 300 K is compared. Short transistors need
   the pocket implants the simulation leaves out
   ([How the process builds the transistor](building-the-transistor.md#where-opentcads-results-differ)).

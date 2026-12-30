@@ -252,16 +252,18 @@ def design_sd_energy_keV(vt_dose_cm2: float) -> float:
 # =============================================================================
 # 2-D process + device
 # =============================================================================
-def build_structure(vfb_V: float) -> Structure:
-    """Substrate + gate oxide + S/D windows; no doping beyond the background."""
+def build_structure(vfb_V: float, contact_Nd_cm3: float = 0.0) -> Structure:
+    """Substrate + gate oxide + S/D windows; no doping beyond the background,
+    except ``contact_Nd_cm3`` in the windows under the source and drain contacts."""
     top = H_BODY_UM + TOX_UM
     return (Structure(width_um=WIDTH_UM, name="sky130_nfet_check")
             .add_substrate("p_body", H_BODY_UM, Material.SI,
                            doping_Na=BACKGROUND_NA_CM3)
             .add_layer("oxide", TOX_UM, Material.SIO2)
-            .add_region("source_window", 0.0, W_SD_UM, H_BODY_UM, top, Material.SI)
+            .add_region("source_window", 0.0, W_SD_UM, H_BODY_UM, top, Material.SI,
+                        doping_Nd=contact_Nd_cm3)
             .add_region("drain_window", WIDTH_UM - W_SD_UM, WIDTH_UM,
-                        H_BODY_UM, top, Material.SI)
+                        H_BODY_UM, top, Material.SI, doping_Nd=contact_Nd_cm3)
             .add_contact("source", 0.0, W_SD_UM, "oxide", surface="top")
             .add_contact("drain", WIDTH_UM - W_SD_UM, WIDTH_UM, "oxide",
                          surface="top")

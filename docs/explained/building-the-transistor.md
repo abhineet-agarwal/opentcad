@@ -31,9 +31,9 @@ publish the implants that make them, so OpenTCAD uses stand-ins.
 |---|---|---|---|
 | Starting wafer | p-type body | boron 8.0 × 10¹⁴ cm⁻³ | SkyWater's design criteria (NWBCONC) |
 | Gate oxide | insulates the gate | 4.148 nm | SkyWater's model card (`toxe`) |
-| Threshold implant | boron near the surface sets the threshold | 10 keV, 4.99 × 10¹² cm⁻² | fitted ([calibration](calibration.md)) |
-| Drive-in | spreads that boron deeper | 204 s at 1000 °C | fitted |
-| Source/drain implant | arsenic through two windows | 32.2 keV, 2 × 10¹⁵ cm⁻² | dose: a stand-in; energy: chosen to put the junction at SkyWater's depth |
+| Threshold implant | boron near the surface sets the threshold | 10 keV, 4.73 × 10¹² cm⁻² | fitted ([calibration](calibration.md)) |
+| Drive-in | spreads that boron deeper | 240 s at 1000 °C | fitted |
+| Source/drain implant | arsenic through two windows | 32.8 keV, 2 × 10¹⁵ cm⁻² | dose: a stand-in; energy: chosen to put the junction at SkyWater's depth |
 | Anneal | repairs the crystal and moves the dopants | 10 s at 1000 °C | a stand-in |
 | p-well | the boron well the transistor sits in | peak 4.0 × 10¹⁷ cm⁻³ at 0.42 µm | SkyWater's design criteria (PWPCONC, PWPCOORD, PWYCHAR) |
 
@@ -52,8 +52,8 @@ number of ions per square centimetre of wafer.
 OpenTCAD draws each implant's depth profile from tables of its moments
 (range, straggle, skewness, kurtosis), as a Pearson distribution
 ([Process simulation](../process.md#implant)). The arsenic implant at
-32.2 keV lands its peak near the surface: the source reaches
-9.5 × 10²⁰ cm⁻³.
+32.8 keV lands its peak near the surface: the source reaches
+9.3 × 10²⁰ cm⁻³.
 
 ## Anneals move the dopants
 
@@ -66,7 +66,7 @@ anneal, the further they spread.
 OpenTCAD solves the diffusion equation on the silicon of the mesh, with each
 dopant's diffusivity at the anneal temperature ([Process
 simulation](../process.md#anneal)). The threshold implant's drive-in of
-204 s at 1000 °C is what spreads its boron below the surface.
+240 s at 1000 °C is what spreads its boron below the surface.
 
 ## The doping the process leaves
 
@@ -76,13 +76,13 @@ Figure 2 cuts down through the middle of the gate and through the source.
 
 <figure><picture><source srcset="images/doping-cuts-dark.png" media="(prefers-color-scheme: dark)"><img src="images/doping-cuts-light.png" alt="Two plots of concentration against depth on a log axis. Left, under the gate: boron high at the surface, falling to a dip, then rising again to the deeper p-well peak. Right, through the source: arsenic high at the surface, falling steeply to cross the boron at a dashed line marked junction."></picture><figcaption><p>Figure 2. Acceptors and donors with depth, under the middle of the gate (left) and through the source (right), from the simulation of Figure 1. The dashed line is the source junction.</p></figcaption></figure>
 
-- **Under the gate** the boron is 8.1 × 10¹⁷ cm⁻³ at the surface, from the
+- **Under the gate** the boron is 7.8 × 10¹⁷ cm⁻³ at the surface, from the
   threshold implant. Deeper, the p-well peaks near 0.42 µm.
 - **Through the source** the arsenic outnumbers the boron down to the
   **junction**, where the two are equal. Below it the silicon is p-type again.
 
-The junction sits 100.9 nm below the surface. SkyWater's design criteria give
-100 nm (JCTD), so the simulation is +0.9 % off. That is by design:
+The junction sits 102.4 nm below the surface. SkyWater's design criteria give
+100 nm (JCTD), so the simulation is +2.4 % off. That is by design:
 the arsenic energy was chosen to land there.
 
 ## Where a p–n junction stops conducting
@@ -96,9 +96,10 @@ no current crosses either junction. The channel has to be turned on by the gate.
 
 ## The mesh
 
-The simulation solves its equations on a mesh of 29 701 nodes, with
-10 nm elements in the bulk, halved at the silicon/oxide interface. The doping
-and the solution are known at the nodes.
+The simulation solves its equations on a mesh of 34 067 nodes, with
+10 nm elements in the bulk. Under the gate oxide there are thin rows of elements,
+starting at 0.25 nm, because the electrons sit within a few nanometres of the
+interface. The doping and the solution are known at the nodes.
 
 ## Where OpenTCAD's results differ
 
@@ -109,6 +110,9 @@ and the solution are known at the nodes.
 - **Parts left out.** The real transistor has pocket implants, lightly doped
   source/drain extensions, trench isolation and silicide. The simulation has
   none of them, which is why it is compared at 1 µm, where they matter least.
+- **Doped contacts.** The silicon right under the source and drain contacts is given
+  extra donors, in place of the silicided contact. The implanted arsenic alone peaks too deep
+  for a good contact.
 - **The oxide is drawn, not grown.** It is a 4.148 nm layer from the start, so
   the oxidation step's effect on the dopants is left out.
 - **Intrinsic diffusion.** The anneals use intrinsic diffusivities. Where the

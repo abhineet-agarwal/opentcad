@@ -66,6 +66,9 @@ Some practical points:
   result is the best inside the bounds, not a minimum of the problem.
 - **Check the mesh first.** A fit will hide a mesh error inside its coefficients. Surface
   mobility is especially sensitive ([Validation](validation.md#surface-mobility)).
+- **Check the contacts.** An ohmic contact on silicon of the wrong doping type isolates the
+  device behind it. The first SKY130 fit had both problems, and hid them behind a coefficient
+  24 times its published value. A fit that ends far from the literature is a warning.
 - **Effective values.** A fitted coefficient absorbs everything the simulation
   leaves out. Write the conditions of the fit into the `calibration` block, and
   don't reuse the values outside them.
@@ -85,12 +88,15 @@ and runs in two stages:
    linear Id–Vgs, compared at equal gate overdrive so that any remaining
    threshold difference stays out of the mobility.
 
+The result is close to the published coefficients (within 16 %), and it is also closer to
+SkyWater's measured transistors, which the fit never saw.
+
 ```bash
 python -m validation.sky130.calibrate electrostatics
 python -m validation.sky130.calibrate sensitivity      # which coefficients the curve can tell apart
-python -m validation.sky130.calibrate scan             # a coarse grid of two of them, far from the start
 python -m validation.sky130.calibrate mobility         # writes validation/sky130/materials/sky130/Si.yaml
 python -m validation.sky130.calibrate report
+python -m validation.sky130.measured                   # the same mobility against measured silicon
 ```
 
 [Validation](validation.md#sky130-calibration-phase-3) has the results.

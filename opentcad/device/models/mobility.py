@@ -184,8 +184,9 @@ class Canali(MobilityModel):
     * ``"efield"``: the electric field along the edge (the earlier
       default). On a mesh whose edges are not aligned with the current, oblique
       edges in a MOSFET channel pick up the vertical gate field, so
-      saturation is overstated: in the SKY130 NMOS check Ion is 38 % low
-      with it and 3.6 % low with ``"quasi_fermi"``.
+      saturation is overstated: a SKY130 NMOS on such a mesh gave 36 %
+      less Ion than with ``"quasi_fermi"``. On regular rows at the oxide
+      (``interface_size_um``) the two agree within 1 %.
 
     For ``"quasi_fermi"`` both densities in the logarithm are offset by
     ``density_ref_cm3``. Where the carrier density is well above it the

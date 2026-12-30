@@ -54,10 +54,10 @@ The transistor's doping covers a wide range:
 
 | Where | Dopant | Concentration | Majority | Minority |
 |---|---|---|---|---|
-| Channel surface, under the gate | boron | 8.1 × 10¹⁷ cm⁻³ | holes, about the same | 1.1 × 10² cm⁻³ electrons |
-| Source, at its peak | arsenic | 9.5 × 10²⁰ cm⁻³ | electrons, about the same | 9.8 × 10⁻² cm⁻³ holes |
+| Channel surface, under the gate | boron | 7.8 × 10¹⁷ cm⁻³ | holes, about the same | 1.2 × 10² cm⁻³ electrons |
+| Source, at its peak | arsenic | 9.3 × 10²⁰ cm⁻³ | electrons, about the same | 1.0 × 10⁻¹ cm⁻³ holes |
 
-So the channel surface's electron density is only 1.1 × 10² cm⁻³. Yet a
+So the channel surface's electron density is only 1.2 × 10² cm⁻³. Yet a
 positive gate voltage fills that same surface with electrons
 ([The gate](mos-capacitor.md)). That swing is how a transistor switches.
 
@@ -74,7 +74,7 @@ The distance between the two levels, expressed as a voltage, is
 > φ_F = V_t · ln(N / n_i)
 
 where V_t = kT/q = 25.9 mV at 300 K is the **thermal voltage**. At the channel
-surface φ_F = 0.472 V. That number returns in the threshold voltage. The
+surface φ_F = 0.471 V. That number returns in the threshold voltage. The
 surface turns n-type once the gate bends the bands down by φ_F, and it conducts
 well (strong inversion) at about 2φ_F (Taur & Ning, ch. 2).
 
@@ -94,7 +94,7 @@ well (strong inversion) at about 2φ_F (Taur & Ning, ch. 2).
 ## Where OpenTCAD's results differ
 
 - **Boltzmann statistics.** The formulas on this page, and the SKY130 runs, count
-  carriers with Boltzmann statistics. At the source's 9.5 × 10²⁰ cm⁻³ silicon is
+  carriers with Boltzmann statistics. At the source's 9.3 × 10²⁰ cm⁻³ silicon is
   degenerate: the Fermi level reaches the conduction band, where Boltzmann
   statistics misplace it and n · p = n_i² no longer holds (Sze & Ng, ch. 1). OpenTCAD has Fermi–Dirac statistics as an option
   ([Device physics](../device_physics.md)); the SKY130 runs don't use it.

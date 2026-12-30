@@ -8,8 +8,18 @@
   files): thin, regular rows of elements in a semiconductor under an insulator, growing 1.3
   times per row. Surface mobility needs about 0.25 nm there. Off by default, so existing
   meshes don't change. Not available with topography steps.
-- **Measured SKY130 mobility** (`validation/sky130/measured.py`): the unfitted surface
-  mobility is 2 to 13 % low against real transistors at zero body bias, and up to 21 % low at −1.8 V.
+- **Measured SKY130 mobility** (`validation/sky130/measured.py`): the surface mobility
+  against SkyWater's measured long transistors. The literature coefficients are 2 to 14 % low
+  at zero body bias, and up to 22 % low at −1.8 V.
+
+### Changed
+
+- **The SKY130 calibration is redone.** The one in 0.1.0 and earlier was wrong: its mesh was
+  too coarse at the oxide, and its source and drain contacts sat on silicon where the arsenic
+  was nearly cancelled by boron. The fit hid both by raising `C_e` to 24 times its literature
+  value. With both fixed, the coefficients move by at most 16 % and the linear current's rms
+  error is 1.7 % (it was 9.1 %). Ion is now 7.7 % high (it was 3.6 % low). If you copied
+  `validation/sky130/materials/sky130/Si.yaml` from 0.1.0, replace it.
 
 ## 0.1.0 (2026-12-29)
 

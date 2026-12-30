@@ -41,3 +41,15 @@ def test_literature_mobility_is_close_to_silicon():
         zero = [r["rel_error"] for r in rows if r["Vbs_V"] == 0]
         assert len(zero) > 10 and max(map(abs, zero)) < 0.15
         assert max(abs(r["rel_error"]) for r in rows) < 0.23
+
+
+@pytest.mark.requires_devsim
+def test_the_fit_to_the_model_card_is_closer_to_silicon_too():
+    """The measurements weren't used in the fit, so this is an independent check."""
+    def rms(model, device, vbs):
+        return np.sqrt(np.mean([r["rel_error"] ** 2 for r in m.errors(device, DATA, model)
+                                if r["Vbs_V"] == vbs]))
+    literature, fitted = m.model_curve(), m.model_curve(fitted=True)
+    for device in DATA["devices"]:
+        for vbs in [c["Vbs_V"] for c in device["curves"]]:
+            assert rms(fitted, device, vbs) < rms(literature, device, vbs)

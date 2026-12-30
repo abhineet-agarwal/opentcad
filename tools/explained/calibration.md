@@ -67,7 +67,7 @@ same gate voltage above each curve's own threshold, from {{ ov_low }} to
 {{ ov_high }}. That way the small threshold difference left from stage 1 doesn't
 leak into the mobility.
 
-{% figure mobility | Relative difference between OpenTCAD's and SkyWater's current against gate voltage above threshold. With the literature coefficients the curve sits well below zero across the range. With the fitted coefficients it starts below zero and rises steadily to above zero. | Figure 2. OpenTCAD's linear current relative to SkyWater's, at equal gate voltage above threshold, with Lombardi's published electron coefficients and with the fitted ones. %}
+{% figure mobility | Relative difference between OpenTCAD's and SkyWater's current against gate voltage above threshold. With the literature coefficients the curve starts above zero, then sits a few per cent below it across the range. With the fitted coefficients it starts above zero and then stays close to zero. | Figure 2. OpenTCAD's linear current relative to SkyWater's, at equal gate voltage above threshold, with Lombardi's published electron coefficients and with the fitted ones. %}
 
 | Coefficient | What it scales | Published | Fitted | Ratio |
 |---|---|---|---|---|
@@ -78,15 +78,16 @@ leak into the mobility.
 The rms current error falls from {{ mob_rms_lit }} to {{ mob_rms_fit }}, after
 {{ mob_evals }} simulations.
 
-**What the fit means.** `C_e` at {{ mob_C_e_ratio }} times its published value all
-but removes one scattering mechanism. That is not physical. The fit is using it to
-make up for something the model gets wrong. The error left over is not noise: it
-runs from {{ mob_res_low }} near threshold to {{ mob_res_high }} at the top
-(Figure 2). Lombardi's model on top of Klaassen's can't produce SkyWater's
-mobility against gate field at this channel doping. The likely missing piece is
-scattering off the channel's ionized acceptors, screened by the inversion
-electrons, which is strongest near threshold. So the fitted coefficients are
-**effective values**. The calibrated material file says so.
+**What the fit means.** The published coefficients describe this transistor well, and
+the fit is a small correction. `delta_e` and `A_e` trade off against each other almost
+exactly, so their separate values mean little. The error left over runs from
+{{ mob_res_low }} to {{ mob_res_high }}, with the largest at the lowest gate voltage,
+where the threshold's shape matters as much as mobility (Figure 2).
+
+An earlier version of this fit ended with `C_e` at 24 times its published value. That
+was a warning, not a discovery. The mesh was too coarse at the oxide, and the source
+and drain contacts sat on silicon where boron nearly cancelled the arsenic. The fit
+bent the mobility to hide both.
 
 ## Before and after
 
@@ -98,6 +99,10 @@ electrons, which is strongest near threshold. So the fitted coefficients are
 | Peak gm | {{ phase2_gm }} ({{ phase2_gm_err }}) | {{ electrostatics_gm }} ({{ electrostatics_gm_err }}) | {{ calibrated_gm }} ({{ calibrated_gm_err }}) | {{ sky_gm }} |
 | On-current | {{ phase2_ion }} ({{ phase2_ion_err }}) | {{ electrostatics_ion }} ({{ electrostatics_ion_err }}) | {{ calibrated_ion }} ({{ calibrated_ion_err }}) | {{ sky_ion }} |
 | rms error of the linear curve | {{ phase2_rms }} | {{ electrostatics_rms }} | {{ calibrated_rms }} | |
+
+The published coefficients already do well, and the fit has a price. It raises the
+mobility, which fixes the linear current and pushes the on-current further above
+SkyWater's.
 
 Phase 3 of the [roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md)
 asks for the threshold, the subthreshold swing and the on-current within 10 % of
@@ -111,15 +116,13 @@ the fitted coefficients are in the calibrated material file,
 ## Where OpenTCAD's results differ
 
 - **Fitted to a model.** Everything here is fitted to SkyWater's model card at its
-  typical corner, not to measured silicon. The model card is itself a fit to
-  SkyWater's measurements.
+  typical corner, which is itself a fit to SkyWater's measurements. Only the mobility
+  is also compared with measured transistors, and there it still falls too fast at high
+  gate field ([Validation](../validation.md#measured-sky130-transistors)).
 - **One length, one temperature.** The fit and the check are both at {{ L }} and
   {{ T }}. A stronger test would fit at some lengths and check at others it never
   saw.
-- **Effective mobility.** The fitted coefficients absorb what the model leaves
-  out: the screened acceptor scattering above, and the poly depletion and quantum
+- **Effective mobility.** The fitted coefficients absorb what the simulation leaves
+  out, such as the poly depletion and quantum
   effects of [The gate](mos-capacitor.md#where-opentcads-results-differ). They
   shouldn't be used for other devices.
-- **The fit stopped early.** The mobility fit reached its limit of simulations
-  while still improving slowly, along a valley where two coefficients trade off
-  against each other.

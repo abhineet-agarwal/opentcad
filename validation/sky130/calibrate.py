@@ -77,6 +77,11 @@ VDS_LIN = 0.05
 VDS_SAT = 1.8
 I_CRIT_A_PER_UM = 100e-9 / L_UM              # 100 nA·W/L, per µm of width
 MESH_UM = 0.01                               # as the Phase 2 check
+INTERFACE_UM = 0.00025                       # first row of silicon under the oxide
+#: Donors in the 4 nm windows under the source and drain contacts, for the heavily
+#: doped silicided contact. The implanted As peaks 17 nm deeper; without this the
+#: threshold boron outweighs it there and the contacts sit on p-type silicon.
+CONTACT_ND_CM3 = 1e20
 FIT_VGS_STEP = 0.05
 REPORT_VGS_STEP = 0.02                       # linear curves: max-gm needs it
 REPORT_SAT_VGS_STEP = 0.05                   # saturation: Ion and a constant-current Vth only
@@ -227,10 +232,11 @@ def build_recipe(design: dict) -> Recipe:
              .anneal(v.ANNEAL_T_C, v.ANNEAL_T_S))
 
 
-def build_meshfield(design: dict, mesh_size_um: float = MESH_UM):
+def build_meshfield(design: dict, mesh_size_um: float = MESH_UM,
+                    interface_size_um: float | None = INTERFACE_UM):
     from opentcad.process import run_recipe
-    mf = run_recipe(v.build_structure(v.n_poly_flat_band_shift_V()), build_recipe(design),
-                    mesh_size_um=mesh_size_um).meshfield
+    mf = run_recipe(v.build_structure(v.n_poly_flat_band_shift_V(), CONTACT_ND_CM3), build_recipe(design),
+                    mesh_size_um=mesh_size_um, interface_size_um=interface_size_um).meshfield
     v.add_pwell(mf)
     return mf
 
@@ -247,6 +253,7 @@ def _physics(saturation: bool):
 def simulate(design: dict, values: dict | None = None, *, vds: float = VDS_LIN,
              vbs: float = 0.0, vgs_end: float = v.VGS_END, vgs_step: float = FIT_VGS_STEP,
              mesh_size_um: float = MESH_UM,
+             interface_size_um: float | None = INTERFACE_UM,
              saturation: bool | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Id–Vgs [V, A/µm] of the NMOS built with ``design`` (the threshold
     implant), with silicon's parameters changed by ``values``
@@ -257,7 +264,7 @@ def simulate(design: dict, values: dict | None = None, *, vds: float = VDS_LIN,
     if saturation is None:
         saturation = vds > 0.5
     si = apply_overrides(load_material("Si"), values or {})
-    solver = DeviceSolver(build_meshfield(design, mesh_size_um),
+    solver = DeviceSolver(build_meshfield(design, mesh_size_um, interface_size_um),
                           {"Silicon": si, "SiO2": load_material("SiO2")},
                           physics=_physics(saturation))
     try:
@@ -463,7 +470,8 @@ def stage_mobility(workers: int) -> dict:
     data = {"target": {"curves": CURVES_JSON.name, "L_um": L_UM, "Vds_V": VDS_LIN,
                        "overdrive_V": OVERDRIVE_V.tolist(),
                        "residual": "Id_sim(Vth_cc,sim + ov) / Id_ref(Vth_cc,ref + ov) - 1"},
-            "mesh_size_um": MESH_UM, "fit_vgs_step_V": FIT_VGS_STEP,
+            "mesh_size_um": MESH_UM, "interface_size_um": INTERFACE_UM,
+            "fit_vgs_step_V": FIT_VGS_STEP,
             "fit": result.to_dict(), "residuals": result.residuals.tolist(),
             "history": [{"values": e.values, "rms": e.rms} for e in result.evaluations]}
     _save("mobility", data)
@@ -482,7 +490,8 @@ def stage_mobility(workers: int) -> dict:
         "valid_for": (f"Lombardi(base=Klaassen()) on the calibrated NMOS of "
                       f"validation/sky130/calibrate.py (B {VT_ENERGY_KEV:g} keV, "
                       f"{design['vt_dose_cm2']:.3g} cm-2, {design['vt_drive_s']:.3g} s at "
-                      f"{VT_DRIVE_C:g} C), {MESH_UM * 1e3:g} nm mesh, 300 K"),
+                      f"{VT_DRIVE_C:g} C), {MESH_UM * 1e3:g} nm mesh with "
+                      f"{INTERFACE_UM * 1e3:g} nm rows at the oxide, 300 K"),
         "notes": "Effective values: they absorb poly depletion, quantum confinement, "
                  "the real implant and thermal history and series-resistance "
                  "differences, which the simulation leaves out.",

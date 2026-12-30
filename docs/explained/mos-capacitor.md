@@ -35,16 +35,16 @@ The curve is high at both ends and dips between them:
 
 | Gate voltage | Gate capacitance | Fraction of C_ox |
 |---|---|---|
-| −1.5 V | 7.60 fF/µm² | 91 % |
-| 0.25 V (minimum) | 2.52 fF/µm² | 30 % |
-| 1.8 V | 8.14 fF/µm² | 98 % |
+| −1.5 V | 7.33 fF/µm² | 88 % |
+| 0.25 V (minimum) | 2.48 fF/µm² | 30 % |
+| 1.8 V | 8.08 fF/µm² | 97 % |
 
 ## Accumulation, depletion and inversion
 
 The channel is p-type: its free carriers are holes. Which carriers gather at its
 surface depends on the gate voltage (Sze & Ng, ch. 4; Taur & Ning, ch. 2):
 
-- **Accumulation** (below about −1.04 V): a negative gate draws extra holes to
+- **Accumulation** (below about −1.03 V): a negative gate draws extra holes to
   the surface. They sit right under the oxide, so the capacitance
   approaches C_ox.
 - **Flat band:** at one gate voltage the surface holds no extra charge and the
@@ -55,7 +55,7 @@ surface depends on the gate voltage (Sze & Ng, ch. 4; Taur & Ning, ch. 2):
   capacitors in series, so the capacitance falls.
 - **Inversion:** further up, the gate draws electrons to the surface. There they
   outnumber the holes, and the surface turns n-type. At first they are few
-  (**weak inversion**). Above the threshold voltage, 0.591 V, they
+  (**weak inversion**). Above the threshold voltage, 0.565 V, they
   form a conducting layer right under the oxide (**strong inversion**), and the
   capacitance climbs back.
 
@@ -69,11 +69,11 @@ the channel's Fermi levels must line up, and they start in different places:
 
 - In the n+ poly gate the Fermi level sits at the conduction band, 0.564 V
   above the intrinsic level.
-- At the channel surface it sits φ_F = 0.472 V below it
+- At the channel surface it sits φ_F = 0.471 V below it
   ([Silicon](silicon-and-carriers.md#the-fermi-level-says-how-strongly-doped-silicon-is)).
 
 Lining them up takes the difference, so the bands are flat at a gate voltage of
-about −1.04 V (Taur & Ning, ch. 2). That is the **flat-band voltage**. It
+about −1.03 V (Taur & Ning, ch. 2). That is the **flat-band voltage**. It
 assumes the channel's surface doping all the way down, and no charge in the
 oxide. OpenTCAD's gate contact carries the poly's part as a flat-band shift of
 −0.564 V ([Device physics](../device_physics.md#contacts)).
@@ -100,10 +100,10 @@ bands bend down, negative when they bend up.
 
 | Region | Gate voltage | Band bending | Electrons at the surface | Holes at the surface |
 |---|---|---|---|---|
-| Accumulation | −1.50 V | −0.13 V | 1.2 × 10¹ cm⁻³ | 7.8 × 10¹⁸ cm⁻³ |
-| Depletion | −0.50 V | 0.17 V | 1.2 × 10⁶ cm⁻³ | 7.5 × 10¹³ cm⁻³ |
-| Threshold | 0.59 V | 0.89 V | 1.5 × 10¹⁸ cm⁻³ | 6.3 × 10¹ cm⁻³ |
-| Inversion | 1.50 V | 0.96 V | 2.1 × 10¹⁹ cm⁻³ | 4.5 × 10⁰ cm⁻³ |
+| Accumulation | −1.50 V | −0.14 V | 6.2 × 10⁰ cm⁻³ | 1.5 × 10¹⁹ cm⁻³ |
+| Depletion | −0.50 V | 0.18 V | 1.7 × 10⁶ cm⁻³ | 5.4 × 10¹³ cm⁻³ |
+| Threshold | 0.56 V | 0.91 V | 2.9 × 10¹⁸ cm⁻³ | 3.2 × 10¹ cm⁻³ |
+| Inversion | 1.50 V | 1.01 V | 1.2 × 10²⁰ cm⁻³ | 7.5 × 10⁻¹ cm⁻³ |
 
 The textbook start of strong inversion is a bending of 2φ_F = 0.94 V: the
 surface is then as n-type as the body is p-type (Taur & Ning, ch. 2). Past it, the

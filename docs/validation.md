@@ -56,20 +56,22 @@ Run it with `python -m validation.mobility.universal`; test:
 
 ### Measured SKY130 transistors
 
-The same unfitted model against real silicon: `nfet_01v8` transistors 25 × 25 µm and
+The same model against real silicon: `nfet_01v8` transistors 25 × 25 µm and
 7 × 8 µm (two dies), from
 [SkyWater's raw data](https://github.com/google/skywater-pdk-sky130-raw-data) (Apache-2.0).
 They are long and wide enough that the linear current gives the surface mobility
-directly. Fields run from 0.64 to 1.07 MV/cm.
+directly. Fields run from 0.64 to 1.07 MV/cm. Nothing is fitted to these measurements.
+The "fitted" column uses the coefficients
+[fitted to SkyWater's model card](#sky130-calibration-phase-3).
 
-| Body bias | Model against measurement |
-|---|---|
-| 0 V | 2 to 13 % low |
-| −0.9 V | 5 to 18 % low |
-| −1.8 V | 8 to 21 % low |
+| Body bias | Literature coefficients | Fitted to the model card |
+|---|---|---|
+| 0 V | 2 to 14 % low | 2 % high to 10 % low |
+| −0.9 V | 5 to 19 % low | 1 to 16 % low |
+| −1.8 V | 8 to 22 % low | 5 to 19 % low |
 
-- **What it means:** the literature coefficients are a fair start for this process. The model
-  falls too fast at high field, and more so under body bias.
+- **What it means:** both sets are a fair description of this process. The model
+  falls too fast at high field, and more so under body bias, which the fit doesn't cure.
 - **Uncertainty:** the extraction takes the oxide thickness from SkyWater's model card and the
   channel doping from the calibration below. An error in either moves the mobility by a
   similar percentage.
@@ -123,30 +125,29 @@ The same 1 µm NMOS, calibrated against SkyWater's model card in two stages
 
 1. **Electrostatics.** The stand-in channel implant's dose and drive-in are fitted
    to SkyWater's threshold at five body biases. The Phase 2 stand-in had twice
-   SkyWater's body effect; the rms error over the biases drops from 248 mV to
-   19 mV.
-2. **Mobility.** The Lombardi electron coefficients are fitted to the linear
-   Id–Vgs at equal overdrive. The curve's rms error drops from 0.247 to 0.092,
-   but only by pushing the phonon coefficient to 24× its literature value. The
-   remaining error is systematic (−15 % to +12 % across the overdrive range), so
-   the fitted values are effective, not a physical calibration. The fit ran on a
-   mesh of 5 nm at the interface, which [overestimates mobility at high
-   fields](#surface-mobility) by itself, so part of what it corrects
-   is probably the mesh. A refit on a finer mesh hasn't been done.
+   SkyWater's body effect; the rms error over the biases drops from 297 mV to
+   16 mV.
+2. **Mobility.** With the literature coefficients the linear Id–Vgs is already within
+   4.1 % rms at equal overdrive. Fitting three Lombardi electron coefficients brings it to
+   1.7 %, moving them by +9 %, +15 % and +0.4 %.
 
-| | Phase 2 stand-in | Calibrated | SkyWater |
-|---|---|---|---|
-| Vth, max-gm | +17.7 % | −0.1 % | 0.592 V |
-| Vth, 100 nA·W/L | +9.6 % | −8.8 % | 0.547 V |
-| Subthreshold swing | +5.0 % | −4.5 % | 84.7 mV/dec |
-| Peak gm | −25.7 % | +4.3 % | 13.7 µS/µm |
-| Ion (Vgs = Vds = 1.8 V) | −39.5 % | −3.6 % | 139.6 µA/µm |
+| | Phase 2 stand-in | Literature mobility | Calibrated | SkyWater |
+|---|---|---|---|---|
+| Vth, max-gm | +16.2 % | −4.7 % | −4.6 % | 0.592 V |
+| Vth, 100 nA·W/L | +16.5 % | −5.8 % | −6.0 % | 0.547 V |
+| Subthreshold swing | +6.7 % | −4.9 % | −4.9 % | 84.7 mV/dec |
+| Peak gm | −13.4 % | −4.2 % | +0.3 % | 13.7 µS/µm |
+| Ion (Vgs = Vds = 1.8 V) | −33.1 % | +3.9 % | +7.7 % | 139.6 µA/µm |
 
-Threshold, subthreshold swing and Ion all meet the Phase 3 target of 10 %. Ion
-needed velocity saturation driven by the quasi-Fermi gradient, now Canali's
-default. With the electric field along each mesh edge as the driving force, the
-calibrated Ion is 86.7 µA/µm (−37.9 %) and doesn't respond to mobility at all.
-Oblique edges in the channel pick up the vertical gate field.
+Release 0.1.0 and earlier had a different fit, with a coefficient at 24 times its
+literature value. That was hiding two errors of our own: a mesh too coarse at the oxide, and
+source and drain contacts on silicon whose arsenic the threshold boron had nearly cancelled.
+Both are fixed here.
+
+Threshold, subthreshold swing and Ion all meet the Phase 3 target of 10 %, with the fit or
+without it. Refining the mesh further changes the linear current by up to 3 % and the
+threshold by up to 15 mV, about as much as the fit corrects.
+
 Details: [`validation/sky130/README.md`](https://github.com/abhineet-agarwal/opentcad/blob/main/validation/sky130/README.md#calibration-phase-3);
 tests: `tests/validation/test_sky130_calibration.py`.
 
@@ -161,11 +162,8 @@ tests: `tests/validation/test_sky130_calibration.py`.
 
 ## What is not validated
 
-- **Calibration:** the SKY130 calibration above is against a compact model, not
-  measured silicon, at one gate length and 300 K. Its mobility values are
-  effective (a systematic residual remains). Ion uses Canali's quasi-Fermi
-  driving force, whose density reference (10¹⁵ cm⁻³) is a numerical choice:
-  10¹⁴ and 10¹⁶ give −3.5 % and −5.2 %.
+- **Calibration:** the SKY130 calibration above is against a compact model at one gate
+  length and 300 K. Only the long-channel mobility is compared with measured silicon.
 - **Avalanche breakdown voltage:** qualitative only (~2–3× high), because the
   current is a v_sat·n proxy.
 - **Topography:** the geometric etch and deposition models aren't compared with

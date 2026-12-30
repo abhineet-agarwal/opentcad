@@ -97,8 +97,9 @@ no current crosses either junction. The channel has to be turned on by the gate.
 ## The mesh
 
 The simulation solves its equations on a mesh of {{ n_nodes }} nodes, with
-{{ mesh }} elements in the bulk, halved at the silicon/oxide interface. The doping
-and the solution are known at the nodes.
+{{ mesh }} elements in the bulk. Under the gate oxide there are thin rows of elements,
+starting at {{ mesh_interface }}, because the electrons sit within a few nanometres of the
+interface. The doping and the solution are known at the nodes.
 
 ## Where OpenTCAD's results differ
 
@@ -109,6 +110,9 @@ and the solution are known at the nodes.
 - **Parts left out.** The real transistor has pocket implants, lightly doped
   source/drain extensions, trench isolation and silicide. The simulation has
   none of them, which is why it is compared at {{ L }}, where they matter least.
+- **Doped contacts.** The silicon right under the source and drain contacts is given
+  extra donors, in place of the silicided contact. The implanted arsenic alone peaks too deep
+  for a good contact.
 - **The oxide is drawn, not grown.** It is a {{ tox }} layer from the start, so
   the oxidation step's effect on the dopants is left out.
 - **Intrinsic diffusion.** The anneals use intrinsic diffusivities. Where the

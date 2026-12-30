@@ -85,7 +85,8 @@ OpenTCAD is at version 0.1.0, its first, and is on PyPI as
 - doping, checked against SkyWater SKY130's NMOS threshold.
 
 Phase 3, calibration against PDK data, is in progress: the calibrated SKY130
-NMOS matches the model card's threshold, swing and on-current within 10 %.
+NMOS matches the model card's threshold, swing and on-current within 10 %, and its mobility
+has been compared with SkyWater's measured transistors.
 [Validation](validation.md) lists what is checked and what is not.
 
 Next is Phase 5: adding materials, models and measurements by conversation, kept in a

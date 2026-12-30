@@ -154,47 +154,43 @@ Exit: ✓ each item tested (tests/device, tests/process); ✓ worked examples
 Goal: Quantitative agreement with real fab data.
 
 Milestone 3.1 — Materials database (Klaassen, Lombardi, Canali, SRH, Auger)  ◐
-      Models implemented with YAML parameters, Lombardi's now in the
-      material file too (mobility_lombardi). The Lombardi electron
-      coefficients are fitted to SKY130 (validation/sky130/calibrate.py,
-      materials/sky130/Si.yaml): peak gm goes from −26 % to +4 % and the
-      linear Id–Vgs rms error from 0.25 to 0.09. The values are effective,
-      not physical: the phonon coefficient goes to 24× its literature value
-      and a systematic residual remains (−15 % to +12 % across overdrive).
-      The literature coefficients themselves match the measured universal
-      mobility within 5 % on a fine mesh (validation/mobility); on this
-      calibration's mesh, 5 nm at the interface, they read about 2× high at
-      high field. So the fit probably absorbs a mesh error as well as missing
-      physics; a refit on a finer mesh would tell.
-      Next: a separate mesh size for interfaces, then refit; then, if a
-      residual remains near threshold, a surface Coulomb term screened by
-      the inversion layer.
+      Models implemented with YAML parameters, Lombardi's in the material
+      file too (mobility_lombardi). On a mesh with 0.25 nm rows at the oxide
+      (interface_size_um) the literature coefficients match SKY130's linear
+      Id–Vgs within 4.1 % rms; fitting three of them gives 1.7 % and moves
+      them by at most 16 % (validation/sky130/calibrate.py,
+      materials/sky130/Si.yaml). The earlier fit, with C_e at 24× its
+      literature value, was hiding a coarse mesh and bad contacts.
+      Against measured SKY130 transistors (validation/sky130/measured.py) the
+      fitted mobility is 2 % high to 19 % low, worst at high field and body bias.
+      Next: the high-field and body-bias error against silicon; then the
+      measured short transistors (0.15 µm drawn), which need pocket implants.
 Milestone 3.2 — Advanced DEVSIM physics (surface mobility, interface traps, BGN)  ◐
       Lombardi surface mobility and Slotboom BGN done; interface traps only
       as a compact mid-gap Dit term in flat_band_shift_V (no dynamic traps).
       Canali velocity saturation is driven by the quasi-Fermi-potential
       gradient by default (driving_force="quasi_fermi"). With the electric
-      field along each mesh edge, oblique channel edges picked up the gate
-      field and Ion was 38 % low; now it is 3.6 % low and follows the
-      mobility fit (validation/sky130/README.md).
+      field along each mesh edge, oblique channel edges pick up the gate
+      field and Ion can read far too low; on regular interface rows the two
+      agree within 1 % (validation/sky130/README.md).
 Milestone 3.3 — Calibration infrastructure (scipy optimizer, SKY130 target metrics)  ✓
       opentcad.calibrate: bounded least squares with parallel device
       simulations, calibrated material files. SKY130 targets: thresholds,
       a body-effect table and Id–Vgs curves from the tt model card. The
       stand-in channel implant is fitted to SkyWater's body effect (rms over
-      five biases 248 → 19 mV) before mobility is fitted.
+      five biases 297 → 16 mV) before mobility is fitted.
 
-Status against the exit, at L = 1 µm: Vth −0.1 % (max-gm) and −8.8 %
-(100 nA·W/L), SS −4.5 %, Ion −3.6 %. All three are within 10 %. Not yet
+Status against the exit, at L = 1 µm: Vth −4.6 % (max-gm) and −6.0 %
+(100 nA·W/L), SS −4.9 %, Ion +7.7 %. All three are within 10 %. Not yet
 met: "all parameters cited". Citations are now machine-read
 (opentcad.provenance) and every run lists the values it used without one:
 only silicon's radiative coefficient in Si.yaml
 (docs/provenance.md; tests/provenance keeps the list from growing). The SRH
 lifetimes, trap level and implant straggle are OpenTCAD's own values, and are
 labelled so. Most citations carried over from the files' comments still need
-checking against the papers. The fitted Lombardi coefficients are effective
-values (a systematic residual remains), and the reference is a compact model
-at one gate length and 300 K, not measured silicon.
+checking against the papers. The reference is a compact model at one gate
+length and 300 K; only the long-channel mobility is compared with measured
+silicon.
 
 Exit: NMOS Vth/Ion/SS within 10% of SKY130. All parameters cited.
 
