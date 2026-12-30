@@ -30,13 +30,8 @@ import warnings
 
 import numpy as np
 
-from opentcad.geometry.formats import (MATERIAL_NAMES, ContactTag, Material,
-                                       MeshField, ProcessStep)
+from opentcad.geometry.formats import ContactTag, Material, MeshField, ProcessStep
 
-#: Materials treated as semiconductors when deciding whether a contact
-#: changed electrical character (ohmic ↔ gate).
-SEMICONDUCTORS = frozenset({Material.SI, Material.POLY_SI, Material.SIGE,
-                            Material.GAN, Material.SIC, Material.SUBSTRATE})
 _EPS = 1e-6     # µm: geometric tolerance for "contains"
 _TOL = 1e-3     # µm: contact-node matching, as Structure uses
 
@@ -120,12 +115,12 @@ def carry_structure(structure, mf: MeshField) -> MeshField:
             continue
         found = set().union(*(node_mats[n] for n in node_ids))
         found_mats = sorted((Material(m) for m in found), key=int)
-        contact_materials[cs.name] = [MATERIAL_NAMES.get(m, m.name) for m in found_mats]
-        declared_semi = layer.material in SEMICONDUCTORS
-        if cs.surface == "top" and declared_semi != any(m in SEMICONDUCTORS for m in found_mats):
+        contact_materials[cs.name] = [m.display_name for m in found_mats]
+        declared_semi = layer.material.is_semiconductor
+        if cs.surface == "top" and declared_semi != any(m.is_semiconductor for m in found_mats):
             was, now = ("semiconductor", "insulator") if declared_semi else ("insulator", "semiconductor")
             warnings.warn(
-                f"Contact {cs.name!r} was declared on {layer.name!r} ({MATERIAL_NAMES.get(layer.material, layer.material.name)}, "
+                f"Contact {cs.name!r} was declared on {layer.name!r} ({layer.material.display_name}, "
                 f"{was}) but after the recipe the top surface there is "
                 f"{', '.join(contact_materials[cs.name])} ({now}): it now behaves as "
                 f"{'a gate on an insulator' if now == 'insulator' else 'a contact on a semiconductor'}.",

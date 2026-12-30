@@ -99,6 +99,7 @@ def capabilities() -> dict:
     arguments, physics models by category, and metrics with their options."""
     from opentcad import plugins
     from opentcad.io import schema as s
+    from opentcad.materials.registry import data_materials, material_file_problems
 
     steps = {}
     for h in plugins.registered_steps().values():
@@ -139,7 +140,12 @@ def capabilities() -> dict:
         "units": {"length": "µm", "doping": "cm^-3", "implant_energy": "keV",
                   "implant_dose": "cm^-2", "process_temperature": "°C", "time": "s",
                   "device_temperature": "K", "voltage": "V", "note": _PER_CM},
-        "materials": {"all": s._materials(), "device_layers": s._device_materials()},
+        "materials": {"all": s._materials(), "device_layers": s._device_materials(),
+                      "from_files": {e.symbol: {"name": e.display_name,
+                                                "is_insulator": e.is_insulator,
+                                                "file": e.path}
+                                     for e in data_materials().values()},
+                      "unusable_files": material_file_problems()},
         "process_steps": steps,
         "implant_species": {name: {"symbol": sym, "energy_keV": [lo, hi]}
                             for name, (sym, lo, hi) in s._species_ranges().items()},

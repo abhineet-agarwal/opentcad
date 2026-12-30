@@ -5,27 +5,150 @@ Units: spatial=um, concentration=cm^-3, temperature=K, energy=eV
 from __future__ import annotations
 import json
 from dataclasses import dataclass, field
-from enum import IntEnum
+from enum import EnumMeta, IntEnum
 from pathlib import Path
 from typing import Optional
 import numpy as np
 import pyvista as pv
 
 
-class Material(IntEnum):
-    """Region materials. The integer value is what a MeshField stores as
-    ``material_id``; ``MATERIAL_NAMES`` gives the display name used to look
-    up material parameters (e.g. ``"Silicon"``). A material needs a
-    parameter file before the device solver can use it."""
+class _MaterialMeta(EnumMeta):
+    """Lets ``Material["HfO2"]`` find materials defined by files too."""
+    def __getitem__(cls, name):
+        try:
+            return super().__getitem__(name)
+        except KeyError:
+            from opentcad.materials.registry import data_materials
+            entry = data_materials().get(name)
+            if entry is None:
+                raise
+            return cls._from_entry(entry)
+
+
+class Material(IntEnum, metaclass=_MaterialMeta):
+    """What a region is made of. The integer value is what a MeshField stores
+    as ``material_id``.
+
+    The members listed here are the ones the code names. Every other
+    ``<Symbol>.yaml`` in a materials data folder is a material too: get it
+    with ``Material["HfO2"]``, or ``find_material`` to ignore case. Iterating
+    over ``Material`` gives only the listed members; ``all_materials()`` gives
+    both. The device solver needs a parameter file for any material it meets."""
     VACUUM=0; SI=1; SIO2=2; SI3N4=3; POLY_SI=4; AL=5
     PHOTORESIST=6; SIGE=7; GAN=8; SIC=9; SUBSTRATE=10
 
+    @classmethod
+    def _missing_(cls, value):
+        """A number that isn't a listed member: a material from a file."""
+        from opentcad.materials.registry import data_material_id, data_materials
+        if value in _data_members:
+            return _data_members[value]
+        if isinstance(value, (int, np.integer)):
+            for entry in data_materials().values():
+                if data_material_id(entry.symbol) == value:
+                    return cls._from_entry(entry)
+        return None
+
+    @classmethod
+    def _from_entry(cls, entry):
+        """The one member for ``entry``'s symbol, brought up to date with it."""
+        from opentcad.materials.registry import data_material_id
+        number = data_material_id(entry.symbol)
+        member = _data_members.get(number)
+        if member is None:
+            member = int.__new__(cls, number)
+            member._name_ = entry.symbol
+            member._value_ = number
+            _data_members[number] = member
+        member._entry = entry
+        return member
+
+    @property
+    def is_builtin(self) -> bool:
+        """True for the members the code names, False for one from a file."""
+        return self._value_ in _BUILTIN_IDS
+
+    @property
+    def symbol(self) -> str:
+        """The name used in simulation files, and of the parameter file."""
+        return MATERIAL_SYMBOLS[self] if self.is_builtin else self._name_
+
+    @property
+    def display_name(self) -> str:
+        """The name shown to people, and the solver's key for parameters."""
+        return MATERIAL_NAMES.get(self, self._name_) if self.is_builtin else self._entry.display_name
+
+    @property
+    def is_semiconductor(self) -> bool:
+        """Whether carriers are solved in it (a file without ``is_insulator: true``)."""
+        return self in _SEMICONDUCTORS if self.is_builtin else not self._entry.is_insulator
+
+    @property
+    def is_insulator(self) -> bool:
+        """Whether it is a dielectric (a file with ``is_insulator: true``)."""
+        return self in _INSULATORS if self.is_builtin else self._entry.is_insulator
+
+
+#: Members made from files (``Material._from_entry``), by number.
+_data_members: dict[int, Material] = {}
+_BUILTIN_IDS = frozenset(int(m) for m in Material)
+_SEMICONDUCTORS = frozenset({Material.SI, Material.POLY_SI, Material.SIGE, Material.GAN,
+                             Material.SIC, Material.SUBSTRATE})
+_INSULATORS = frozenset({Material.SIO2, Material.SI3N4, Material.PHOTORESIST, Material.VACUUM})
+
+#: Display names of the members the code names; ``Material.display_name``
+#: covers every material.
 MATERIAL_NAMES = {
     Material.SI:"Silicon", Material.SIO2:"SiO2", Material.SI3N4:"Si3N4",
     Material.POLY_SI:"PolySi", Material.AL:"Aluminum",
     Material.PHOTORESIST:"Photoresist", Material.SIGE:"SiGe",
     Material.GAN:"GaN", Material.SIC:"SiC", Material.SUBSTRATE:"Substrate",
 }
+
+#: Names in simulation files of the members the code names;
+#: ``Material.symbol`` covers every material.
+MATERIAL_SYMBOLS = {
+    Material.VACUUM: "Vacuum", Material.SI: "Si", Material.SIO2: "SiO2",
+    Material.SI3N4: "Si3N4", Material.POLY_SI: "PolySi", Material.AL: "Al",
+    Material.PHOTORESIST: "Photoresist", Material.SIGE: "SiGe",
+    Material.GAN: "GaN", Material.SIC: "SiC", Material.SUBSTRATE: "Substrate",
+}
+
+
+def builtin_aliases() -> dict[str, Material]:
+    """Every accepted name of the members the code names, normalized."""
+    from opentcad.materials.registry import normalize_name
+    return {normalize_name(alias): m for m in Material
+            for alias in (MATERIAL_SYMBOLS[m], m.name, MATERIAL_NAMES.get(m, m.name))}
+
+
+def all_materials() -> list[Material]:
+    """Every material there is: the ones the code names, then the ones that
+    files define, by symbol."""
+    from opentcad.materials.registry import data_materials
+    return list(Material) + [Material._from_entry(e) for e in data_materials().values()]
+
+
+def find_material(name: str) -> Material:
+    """The material called ``name``: its symbol or display name, ignoring
+    case, spaces, "_" and "-". Raises ValueError listing the materials there are."""
+    from opentcad.materials.registry import (data_materials, material_file_problems,
+                                             normalize_name)
+    wanted = normalize_name(name)
+    aliases = builtin_aliases()
+    if wanted in aliases:
+        return aliases[wanted]
+    entries = data_materials()
+    for entry in entries.values():
+        if wanted in (normalize_name(entry.symbol), normalize_name(entry.display_name)):
+            return Material._from_entry(entry)
+    message = (f"unknown material {name!r}; use one of "
+               f"{list(MATERIAL_SYMBOLS.values()) + list(entries)}")
+    for path, problem in material_file_problems().items():
+        if normalize_name(Path(path).stem) == wanted:
+            message += f". The file {path} {problem}"
+    raise ValueError(message)
+
 
 @dataclass
 class ContactTag:
@@ -46,9 +169,11 @@ class ContactTag:
     #: When set, the metal-on-insulator BC is Potential = bias - flat_band_shift_V.
     flat_band_shift_V: float = 0.0
 
-#: Version of the MeshField .json sidecar written by ``MeshField.save``.
+#: Newest version of the MeshField .json sidecar written by ``MeshField.save``.
 #: 1 adds every ContactTag field (flat_band_shift_V was dropped before).
-MESHFIELD_FORMAT = 1
+#: 2 adds ``materials``, naming the mesh's materials that files define. A mesh
+#: without any is still written as 1, which older versions read.
+MESHFIELD_FORMAT = 2
 
 
 def _contact_to_json(c: "ContactTag") -> dict:
@@ -70,6 +195,21 @@ def _contact_from_json(d: dict) -> "ContactTag":
     return ContactTag(boundary_nodes=np.array(d["boundary_nodes"], dtype=int), **kw)
 
 
+def _restore_materials(grid, saved: dict) -> None:
+    """Make the materials a saved mesh names known here. The file, if there
+    is one, wins over what the mesh says about the material."""
+    from opentcad.materials.registry import MaterialEntry, data_materials
+    if not saved:
+        return
+    entries = data_materials()
+    ids = np.array(grid.cell_data["material_id"])
+    out = ids.copy()
+    for symbol, d in saved.items():
+        entry = entries.get(symbol) or MaterialEntry(symbol, d["display_name"], d["is_insulator"])
+        out[ids == d["id"]] = int(Material._from_entry(entry))
+    grid.cell_data["material_id"] = out
+
+
 @dataclass
 class ProcessStep:
     """One entry of a MeshField's process history: what was done
@@ -87,7 +227,7 @@ SPECIES_PREFIX = "C_"
 class MeshField:
     """Central interchange object. Wraps pyvista UnstructuredGrid + semiconductor fields.
 
-    grid cell_data must have 'material_id' (int32, Material enum values).
+    grid cell_data must have 'material_id' (int32, ``Material`` values).
     grid point_data may have 'Nd', 'Na' (float64, cm^-3).
     grid point_data may also have per-species dopant fields 'C_<species>'
     (float64, cm^-3, e.g. 'C_boron'). Nd / Na stay the totals the device
@@ -128,6 +268,12 @@ class MeshField:
     def material_ids(self):
         """``Material`` value of each cell, shape (n_cells,)."""
         return self.grid.cell_data["material_id"]
+
+    @property
+    def materials(self) -> list[Material]:
+        """The materials in the mesh, by number. Raises ValueError for a number
+        that no listed member or material file has."""
+        return [Material(int(i)) for i in np.unique(self.material_ids)]
 
     def get_cells_for_material(self, material: Material) -> np.ndarray:
         """Indices of the cells made of ``material``."""
@@ -203,20 +349,28 @@ class MeshField:
         self.grid.save(str(path.with_suffix(".vtu")))
         # Every ContactTag field is written, so a field added later can't be
         # dropped silently (flat_band_shift_V once was).
+        from_files = [_data_members[i] for i in np.unique(self.material_ids).tolist()
+                      if i in _data_members]
         meta = {
-            "meshfield_format": MESHFIELD_FORMAT,
+            "meshfield_format": 2 if from_files else 1,
             "contacts": [_contact_to_json(c) for c in self.contacts],
             "process_history": [{"step_type": s.step_type, "species": s.species,
                                   "parameters": s.parameters} for s in self.process_history],
             "metadata": self.metadata,
         }
+        if from_files:
+            meta["materials"] = {m.symbol: {"id": int(m), "display_name": m.display_name,
+                                            "is_insulator": m.is_insulator} for m in from_files}
         path.with_suffix(".json").write_text(json.dumps(meta, indent=2))
 
     @classmethod
     def load(cls, path: str | Path) -> "MeshField":
         """Read a MeshField written by ``save`` (the ``.vtu`` and ``.json``
         pair). Files from before ``meshfield_format`` existed still load;
-        a newer format than this version understands raises ValueError."""
+        a newer format than this version understands raises ValueError.
+
+        A mesh made with a material from a file loads without that file, and can be
+        plotted; simulating on it again needs the file."""
         path = Path(path)
         grid = pv.read(str(path.with_suffix(".vtu")))
         meta = json.loads(path.with_suffix(".json").read_text())
@@ -224,6 +378,7 @@ class MeshField:
         if version > MESHFIELD_FORMAT:
             raise ValueError(f"{path.with_suffix('.json')} uses MeshField format {version}; "
                              f"this OpenTCAD reads up to {MESHFIELD_FORMAT}")
+        _restore_materials(grid, meta.get("materials", {}))
         contacts = [_contact_from_json(c) for c in meta["contacts"]]
         history = [ProcessStep(step_type=s["step_type"], species=s.get("species"),
                                parameters=s.get("parameters", {})) for s in meta["process_history"]]
@@ -241,7 +396,7 @@ class MeshField:
             mat_counts[mid] = mat_counts.get(mid, 0) + 1
         lines.append("  Materials:")
         for mid, count in sorted(mat_counts.items()):
-            try: name = MATERIAL_NAMES.get(Material(mid), Material(mid).name)
+            try: name = Material(mid).display_name
             except ValueError: name = f"UNKNOWN({mid})"
             lines.append(f"    {name}: {count} cells")
         if self.has_doping:

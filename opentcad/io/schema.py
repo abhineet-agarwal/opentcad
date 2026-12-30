@@ -17,8 +17,8 @@ import inspect
 import typing
 from typing import Any, Union
 
-from opentcad.geometry.formats import Material
-from opentcad.io.deck import CONTACT_TYPES, MATERIAL_SYMBOLS, SURFACES
+from opentcad.geometry.formats import Material, all_materials
+from opentcad.io.deck import CONTACT_TYPES, SURFACES
 
 __all__ = ["deck_json_schema", "reference_sheet"]
 
@@ -35,7 +35,7 @@ _STRING = {"type": "string"}
 
 
 def _materials() -> list[str]:
-    return [MATERIAL_SYMBOLS[m] for m in Material if m is not Material.VACUUM]
+    return [m.symbol for m in all_materials() if m is not Material.VACUUM]
 
 
 def _device_materials() -> list[str]:

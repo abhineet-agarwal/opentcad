@@ -123,9 +123,13 @@ register_data_dir("materials", "my_materials/")  # <Symbol>.yaml, <process>/<Sym
     the models that need them refuse to run on that material, telling you
     what to add. (`MaterialParams.defaulted` lists what was left out;
     model classes declare their needs with `required_params()`.)
-  - A new material can only be used for a region if the `Material` enum
-    in `opentcad/geometry/formats.py` already has it; adding enum members
-    from a plugin is not supported yet.
+  - A `<Symbol>.yaml` directly in the folder is a material that layers,
+    regions and deposits can use: `material: HfO2` in a simulation file,
+    `Material["HfO2"]` in Python. A file in a `<process>/` subfolder is only a
+    variant of a material that already exists.
+  - If the file has a `symbol`, it must match the file's name. A file that can't be
+    used, for example because its name is taken, is ignored with a warning.
+    `opentcad plugins` says why.
 - **Clashes:** a species, alias or file name defined in two folders raises
   an error. A plugin cannot silently replace built-in data.
 

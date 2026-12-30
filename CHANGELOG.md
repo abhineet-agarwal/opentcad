@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Materials defined by files.** Any `<Symbol>.yaml` in a materials data folder is now a
+  material a layer, region or deposit can use, with no change to the code. Simulation files, the
+  schema, the GUI and `opentcad.agent.capabilities()` list it. In Python it is
+  `Material["HfO2"]`, or `find_material("hfo2")`. `opentcad plugins` lists the files found, and
+  why any of them can't be used.
+- **`opentcad check`** reports a required value missing from such a file, and two different
+  semiconductor layers in contact.
+
+### Changed
+
+- **Two different semiconductors in contact are refused.** The solver joins only the potential
+  across such an interface, so it blocked the current and ignored the band offset without
+  saying so.
+- **An implant into a semiconductor other than silicon is refused.** The range tables are for
+  silicon only. An insulator defined by a file gives a warning when a device containing it is
+  implanted, because it is crossed with silicon's stopping power.
+- **Saved meshes** that use a material from a file name it, and have `meshfield_format: 2`. They
+  load without that file. Other meshes are saved as before, and all older ones still load.
+
 ## 0.1.1 (2026-12-30)
 
 ### Added

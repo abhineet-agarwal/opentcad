@@ -47,7 +47,7 @@ the PyPI name differs: users run `pip install opentcad-hub`, then `import opentc
 ## Automatic releases
 
 `.github/workflows/release.yml` publishes when a version tag is pushed, without a stored
-token. Version 0.1.0 went out this way on 2026-12-29. The setup, done once:
+token. Versions 0.1.0 and 0.1.1 went out this way. The setup, done once:
 
 1. On PyPI, open *Your projects → Publishing* and add a pending trusted publisher: the
    project name `opentcad-hub`, owner `abhineet-agarwal`, repository `opentcad`, workflow

@@ -55,18 +55,12 @@ from typing import Any, Optional, Union
 
 import yaml
 
-from opentcad.geometry.formats import MATERIAL_NAMES, Material
+from opentcad.geometry.formats import Material, find_material
 from opentcad.geometry.structure import Structure
 from opentcad.process.topography.recipe import Recipe
 
 FORMAT_VERSION = 1
 
-MATERIAL_SYMBOLS = {
-    Material.VACUUM: "Vacuum", Material.SI: "Si", Material.SIO2: "SiO2",
-    Material.SI3N4: "Si3N4", Material.POLY_SI: "PolySi", Material.AL: "Al",
-    Material.PHOTORESIST: "Photoresist", Material.SIGE: "SiGe",
-    Material.GAN: "GaN", Material.SIC: "SiC", Material.SUBSTRATE: "Substrate",
-}
 CONTACT_TYPES = ("ohmic", "schottky")
 SURFACES = ("top", "bottom")
 _TOP_KEYS = {"version", "name", "description", "structure", "recipe", "mesh",
@@ -119,28 +113,18 @@ _Loader.add_implicit_resolver(
 # =============================================================================
 def material_symbol(material: Material) -> str:
     """The name a file uses for a material (also its parameter-file name)."""
-    return MATERIAL_SYMBOLS[Material(material)]
-
-
-def _norm(s: str) -> str:
-    return re.sub(r"[\s_\-]", "", s).lower()
-
-
-_MATERIAL_LOOKUP = {}
-for _m in Material:
-    for _alias in (MATERIAL_SYMBOLS[_m], _m.name, MATERIAL_NAMES.get(_m, _m.name)):
-        _MATERIAL_LOOKUP[_norm(_alias)] = _m
+    return Material(material).symbol
 
 
 def parse_material(value) -> Material:
-    """Material from a file value: ``Si``, ``SiO2``, ``PolySi`` … (case-,
-    space- and underscore-insensitive; enum and display names work too)."""
+    """Material from a file value: ``Si``, ``SiO2``, ``PolySi``, or one that a
+    material file defines (case-, space- and underscore-insensitive; enum and
+    display names work too)."""
     if isinstance(value, Material):
         return value
-    if isinstance(value, str) and _norm(value) in _MATERIAL_LOOKUP:
-        return _MATERIAL_LOOKUP[_norm(value)]
-    raise ValueError(f"unknown material {value!r}; use one of "
-                     f"{list(MATERIAL_SYMBOLS.values())}")
+    if isinstance(value, str):
+        return find_material(value)
+    raise ValueError(f"unknown material {value!r}; give its name")
 
 
 # =============================================================================
@@ -822,6 +806,7 @@ def deck_from_dict(data: dict) -> Deck:
 
     if device is not None and struct is not None:
         _check_device_materials(struct, device, probs)
+        _check_heterojunctions(struct, recipe, probs)
 
     probs.raise_if_any()
     return Deck(name=name, structure=struct, recipe=recipe,
@@ -847,6 +832,7 @@ def _check_device_materials(struct: Structure, device: DeviceSettings, probs) ->
     """Every layer and region material needs a parameter file before the
     device solver can use it; say so now rather than when the run starts.
     (Deposited recipe materials aren't checked: they may be etched away.)"""
+    from opentcad.materials.database import load_material
     from opentcad.plugins import data_dirs, find_data_file
     have = sorted({f.stem for d in data_dirs("materials") for f in d.glob("*.yaml")})
     for kind, items in (("layers", struct.layers), ("regions", struct.regions)):
@@ -859,6 +845,26 @@ def _check_device_materials(struct: Structure, device: DeviceSettings, probs) ->
                           f"{sym!r} has no material parameter file ({relative}), so the "
                           f"device solver can't use it; materials with one: {have}. "
                           "A metal electrode is a contact on a surface, not a layer.")
+            elif not item.material.is_builtin:
+                try:
+                    load_material(sym, process=process)
+                except (TypeError, ValueError) as exc:     # e.g. a required value is missing
+                    probs.add(f"structure.{kind}[{i}].material", str(exc))
+
+
+def _check_heterojunctions(struct: Structure, recipe, probs) -> None:
+    """Say now what the solver would refuse later: two different semiconductor
+    layers in contact. Only when nothing else decides what touches what
+    (regions and topography steps do); the solver checks the mesh itself."""
+    from opentcad.process import _recipe_has_topography_steps
+    if struct.regions or _recipe_has_topography_steps(recipe):
+        return
+    for i, (lower, upper) in enumerate(zip(struct.layers, struct.layers[1:])):
+        a, b = lower.material, upper.material
+        if a != b and a.is_semiconductor and b.is_semiconductor:
+            probs.add(f"structure.layers[{i + 1}].material",
+                      f"{b.symbol} on {a.symbol}: the device solver has no model of a junction "
+                      "between two different semiconductors")
 
 
 def example_decks_dir() -> Path:
@@ -999,7 +1005,7 @@ def _run_deck(deck: Deck, log) -> DeckResult:
     for mid in np.unique(np.asarray(mf.material_ids)):
         mat = Material(int(mid))
         sym = material_symbol(mat)
-        params[MATERIAL_NAMES.get(mat, mat.name)] = load_material(
+        params[mat.display_name] = load_material(
             sym, process=dev.material_process.get(sym))
     ac_terminals = sorted({a.args["terminal"] for a in deck.analyses
                            if a.type == "ac" and "terminal" in a.args})

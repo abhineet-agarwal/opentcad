@@ -66,7 +66,8 @@ def _mode(theme: str) -> str:
 
 
 def material_color(material: Material, theme: str = "light") -> str:
-    """Fill colour for a material; materials past the 8 slots share muted ink."""
+    """Fill colour for a material; materials without a slot (those
+    from files, and a few built-in ones) share muted ink."""
     slot = MATERIAL_SLOT.get(Material(material))
     if slot is None:
         return INK[_mode(theme)]["muted"]

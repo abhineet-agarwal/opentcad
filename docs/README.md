@@ -90,4 +90,5 @@ has been compared with SkyWater's measured transistors.
 [Validation](validation.md) lists what is checked and what is not.
 
 Next is Phase 5: adding materials, models and measurements by conversation, kept in a
-library that loads every time. It isn't built yet.
+library that loads every time. Its first step is built: a cited file is enough to define a
+material. Adding one by conversation isn't yet.

@@ -100,6 +100,9 @@ parameters, covering every material in the mesh:
 ```
 
 A missing required parameter is an error, never a silent default.
+
+A new `<Symbol>.yaml` in a [data folder](plugins.md#data-folders) is a new material. Use it
+as `Material["HfO2"]`, and its `display_name` as the key in the mapping above.
 [Device physics](device_physics.md#materials) says what a file must contain.
 
 ## Device solver and analyses

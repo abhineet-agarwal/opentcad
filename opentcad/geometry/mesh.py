@@ -9,7 +9,7 @@ Key function: build_2d_mesh(structure, mesh_size_um, interface_size_um)
 -> pyvista.UnstructuredGrid
 The grid has:
   - point coordinates in um
-  - cell_data["material_id"] as int32 (Material enum values)
+  - cell_data["material_id"] as int32 (``Material`` values)
   - 2D triangular elements (CellType.TRIANGLE)
 """
 from __future__ import annotations
@@ -18,10 +18,6 @@ import pyvista as pv
 from .formats import Material
 from .gmsh_thread import on_gmsh_thread
 
-#: Layers that get graded rows (``interface_size_um``) where they meet an insulator.
-SEMICONDUCTORS = frozenset({Material.SI, Material.POLY_SI, Material.SIGE, Material.GAN,
-                            Material.SIC, Material.SUBSTRATE})
-INSULATORS = frozenset({Material.SIO2, Material.SI3N4, Material.PHOTORESIST, Material.VACUUM})
 #: Each row is this much thicker than the one nearer the interface.
 ROW_GROWTH = 1.3
 
@@ -42,11 +38,11 @@ def _interface_strips(structure, rows_um: np.ndarray) -> list[tuple[float, float
     layers = structure._layers
     for i, layer in enumerate(layers):
         top = y + layer.thickness_um
-        if layer.material in SEMICONDUCTORS:
+        if layer.material.is_semiconductor:
             sides = []
-            if i + 1 < len(layers) and layers[i + 1].material in INSULATORS:
+            if i + 1 < len(layers) and layers[i + 1].material.is_insulator:
                 sides.append(+1)
-            if i > 0 and layers[i - 1].material in INSULATORS:
+            if i > 0 and layers[i - 1].material.is_insulator:
                 sides.append(-1)
             if len(sides) * depth >= layer.thickness_um:
                 raise ValueError(
@@ -97,7 +93,7 @@ def build_2d_mesh(structure, mesh_size_um: float = 0.05,
 
     Returns:
         pyvista UnstructuredGrid with triangular elements, coordinates in um,
-        and cell_data["material_id"] set to Material enum int values.
+        and cell_data["material_id"] set to ``Material`` values.
     """
     import gmsh
 
@@ -188,7 +184,7 @@ def build_2d_mesh(structure, mesh_size_um: float = 0.05,
                     material = reg.material
             surf_to_material[stag] = material
 
-        # Physical groups: one per surface, named after the Material enum.
+        # Physical groups: one per surface, named after the material.
         # Surfaces of the same material can share a group, but per-surface
         # is simpler and lets the device layer distinguish layers later.
         for stag, material in surf_to_material.items():
@@ -296,7 +292,7 @@ def _gmsh_to_pyvista(surf_to_material: dict) -> pv.UnstructuredGrid:
 
     Coordinates are converted from mm to um. Material IDs come from the
     surface-to-material map (resolved by region containment, falling back
-    to layer), so every triangle gets the correct Material enum value.
+    to layer), so every triangle gets the correct ``Material`` value.
     """
     import gmsh
 
@@ -336,7 +332,7 @@ def _get_material_id_for_element(elem_tag: int) -> int:
     """Return Material int ID for a gmsh element by physical-group lookup.
 
     Resolves the entity that owns the element, finds its physical group(s),
-    and maps the group name back to the Material enum. Falls back to VACUUM
+    and maps the group name back to the Material. Falls back to VACUUM
     if no recognized physical group is found.
     """
     import gmsh

@@ -410,3 +410,45 @@ It takes context as an argument since that's what pydantic-core passes when call
 
 - `self`: The BaseModel instance.
 - `context`: The context.
+
+Import from `opentcad.materials.registry`: `data_materials`, `material_file_problems`, `MaterialEntry`.
+
+## data_materials
+
+```python
+opentcad.materials.registry.data_materials() -> dict[str, MaterialEntry]
+```
+
+The materials that files define, by symbol, other than the ones the
+code names. A file that can't be used is left out with a warning, given
+once (see ``material_file_problems``).
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/materials/registry.py#L131)
+
+## material_file_problems
+
+```python
+opentcad.materials.registry.material_file_problems() -> dict[str, str]
+```
+
+``{path: what is wrong}`` for each material file that can't be used
+as a region's material.
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/materials/registry.py#L144)
+
+## MaterialEntry
+
+```python
+class opentcad.materials.registry.MaterialEntry(
+    symbol: str,
+    display_name: str,
+    is_insulator: bool,
+    path: str = '',
+) -> None
+```
+
+One material defined by a file: its ``symbol`` (the file's name), the
+``display_name`` (the file's ``material``), whether it ``is_insulator``,
+and the file's ``path`` (empty when it is known only from a saved mesh).
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/materials/registry.py#L34)

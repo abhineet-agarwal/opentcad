@@ -29,7 +29,7 @@ from opentcad.device.models import (
     Auger, Boltzmann, Canali, ConstantMobility, FermiDirac, Klaassen,
     Lombardi, NoBGN, Radiative, SRH, Slotboom,
 )
-from opentcad.geometry.formats import Material, MATERIAL_NAMES
+from opentcad.geometry.formats import Material, all_materials
 from opentcad.geometry.structure import Structure
 from opentcad.materials.database import load_material
 from opentcad.provenance import recording
@@ -202,7 +202,7 @@ with col1:
             layer_name = st.text_input("Name", value="oxide")
             layer_material = st.selectbox(
                 "Material",
-                [m.name for m in Material if m != Material.VACUUM],
+                [m.name for m in all_materials() if m != Material.VACUUM],
                 index=1)  # SIO2
         with layer_col2:
             layer_thickness = st.number_input(
@@ -256,7 +256,7 @@ with col1:
         for idx, layer in reversed(list(enumerate(ss.structure._layers))):
             c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
             c1.write(f"**{layer.name}**")
-            c2.write(MATERIAL_NAMES.get(layer.material, layer.material.name))
+            c2.write(layer.material.display_name)
             dop = ""
             if layer.doping_Nd:
                 dop = f"Nd={layer.doping_Nd:.1e}"
@@ -344,7 +344,7 @@ with col1:
         if step_type == "deposit":
             step_dict["material"] = st.selectbox(
                 "Material",
-                [m.name for m in Material if m != Material.VACUUM],
+                [m.name for m in all_materials() if m != Material.VACUUM],
                 index=1)
             step_dict["thickness_um"] = st.number_input(
                 "Thickness [µm]", min_value=0.001, max_value=5.0,
@@ -633,11 +633,9 @@ with col1:
                                 np.unique(ss.meshfield.material_ids)}
                 mat_params = {}
                 for m in mats_present:
-                    name = MATERIAL_NAMES.get(m, m.name)
+                    name = m.display_name
                     try:
-                        mat_params[name] = load_material(
-                            "Si" if m == Material.SI else
-                            "SiO2" if m == Material.SIO2 else name)
+                        mat_params[name] = load_material(m.symbol)
                     except Exception:
                         pass
 

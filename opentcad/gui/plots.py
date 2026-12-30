@@ -11,7 +11,7 @@ from typing import List, Tuple
 import matplotlib.pyplot as plt
 import numpy as np
 
-from opentcad.geometry.formats import MATERIAL_NAMES, Material, MeshField
+from opentcad.geometry.formats import Material, MeshField
 
 
 PALETTE = {
@@ -48,9 +48,9 @@ def plot_structure_stack(structure) -> plt.Figure:
         ax.fill_between([0, width], [y, y], [y + h, y + h],
                         color=_color(layer.material),
                         edgecolor="black", linewidth=0.6,
-                        label=MATERIAL_NAMES.get(layer.material, layer.material.name))
+                        label=layer.material.display_name)
         # Text: material name + doping (if any) at the midline
-        info = MATERIAL_NAMES.get(layer.material, layer.material.name)
+        info = layer.material.display_name
         if layer.doping_Nd:
             info += f" (Nd={layer.doping_Nd:.1e})"
         elif layer.doping_Na:
@@ -69,7 +69,7 @@ def plot_structure_stack(structure) -> plt.Figure:
                              edgecolor="#333", linewidth=1.0, alpha=0.9,
                              hatch="///")
         ax.add_patch(rect)
-        info = f"{MATERIAL_NAMES.get(region.material, region.material.name)}"
+        info = f"{region.material.display_name}"
         if region.doping_Nd:
             info += f" Nd={region.doping_Nd:.0e}"
         elif region.doping_Na:
@@ -121,7 +121,7 @@ def plot_topography_polylines(bounds: Tuple[float, float, float, float],
         yb = np.interp(xi, prev_x, prev_y)
         ax.fill_between(xi, yb, yi, color=_color(material),
                         edgecolor="black", linewidth=0.5,
-                        label=MATERIAL_NAMES.get(material, material.name))
+                        label=material.display_name)
         prev_x, prev_y = xi, yi
     ax.set_xlim(xmin, xmax)
     ax.set_ylim(ymin, max(ymax, float(prev_y.max()) * 1.05))
@@ -167,7 +167,7 @@ def plot_meshfield(mf: MeshField, title: str = "") -> plt.Figure:
     ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax * 1.02)
     handles = [plt.Rectangle((0, 0), 1, 1, color=_color(m))
                for m in {Material(int(mid)) for mid in np.unique(mf.material_ids)}]
-    labels = [MATERIAL_NAMES.get(m, m.name)
+    labels = [m.display_name
               for m in {Material(int(mid)) for mid in np.unique(mf.material_ids)}]
     ax.legend(handles, labels, loc="upper right", fontsize=7)
     fig.tight_layout()

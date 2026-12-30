@@ -27,7 +27,7 @@ opentcad.agent.examples() -> list[dict]
 
 The example simulation and sweep files that ship with OpenTCAD.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L153)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L159)
 
 ## example
 
@@ -37,7 +37,7 @@ opentcad.agent.example(name: str) -> str
 
 The text of one example file (``examples()`` lists them).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L170)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L176)
 
 ## check
 
@@ -52,7 +52,7 @@ Returns ``{"ok": True, "kind", "summary"}`` or ``{"ok": False, "kind",
 (e.g. ``recipe[1].energy_keV``) and, where it can, the values allowed.
 A sweep given as text resolves its ``base`` from the current folder.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L206)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L212)
 
 ## start_run
 
@@ -66,7 +66,7 @@ Returns the check's problems if there are any; otherwise the job's status
 (``job_status``) after waiting up to ``wait_s`` seconds. Results go to
 ``results_file`` (default: next to the file, ``NAME.results.json``).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L297)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L303)
 
 ## start_sweep
 
@@ -84,7 +84,7 @@ Check a sweep file and run it in a separate process. Output (default:
 the file's name without ``.yaml``) holds ``table.csv``, ``sweep.json``
 and each point's file and results.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L315)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L321)
 
 ## job_status
 
@@ -97,7 +97,7 @@ A job's state — ``running``, ``succeeded``, ``failed`` or
 with the last lines of its log. A finished run includes its results
 summary; a failed one the error the run reported.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L339)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L345)
 
 ## cancel_job
 
@@ -107,7 +107,7 @@ opentcad.agent.cancel_job(job_id: str) -> dict
 
 Stop a running job.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L392)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L398)
 
 ## list_jobs
 
@@ -117,7 +117,7 @@ opentcad.agent.list_jobs() -> list[dict]
 
 Every job this process started, newest first (without results).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L407)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L413)
 
 ## results
 
@@ -129,7 +129,7 @@ What a results file (``opentcad run`` or a sweep point) holds: each
 analysis with its type, number of points and the range of every
 quantity, with units. ``include_data`` adds the full arrays.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L482)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L488)
 
 ## metric
 
@@ -142,7 +142,7 @@ A registered metric of one analysis in a results file, e.g.
 "value_at", x=0.7)``. ``capabilities()["metrics"]`` lists the metrics
 and their options.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L515)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L521)
 
 ## sources
 
@@ -154,7 +154,7 @@ Each value a run used, with the sources its data file or code cites.
 ``missing_only`` keeps only the values with no published source (none
 recorded, or OpenTCAD's own choice).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L528)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L534)
 
 ## plot
 
@@ -166,7 +166,7 @@ Draw the analyses of a results file (all that are curves, or just
 ``analysis``) as a PNG. I–V is drawn on a log scale of |I|; C–V, AC and
 transient curves linearly. Returns ``{"png": path, "analyses": [...]}``.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L551)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L557)
 
 ## is_sweep_file
 
@@ -176,7 +176,7 @@ opentcad.agent.is_sweep_file(path) -> bool
 
 True if ``path`` is a sweep file (it has a ``vary`` section).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L183)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L189)
 
 ## jobs_dir
 
@@ -186,7 +186,7 @@ opentcad.agent.jobs_dir() -> Path
 
 Where job logs go: ``$OPENTCAD_JOBS_DIR``, else a folder in the temp dir.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L279)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/agent.py#L285)
 
 Import from `opentcad.mcp_server`: `build_server`, `main`.
 

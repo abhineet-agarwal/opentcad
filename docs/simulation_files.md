@@ -77,10 +77,11 @@ analyses:                                  # run in order on one solver
 ```
 
 - **Materials:** `Si`, `SiO2`, `Si3N4`, `PolySi`, `Al`, `Photoresist`,
-  `SiGe`, `GaN`, `SiC`, `Substrate` (case, spaces and underscores
+  `SiGe`, `GaN`, `SiC`, `Substrate`, and any material defined by a file in a
+  [data folder](plugins.md#data-folders) (case, spaces and underscores
   ignored). The device solver loads `<material>.yaml` parameters for every
-  material in the mesh, so a material without a parameter file fails at run
-  time.
+  material in the mesh. A layer or region without that file is an error when the
+  simulation file is read. `opentcad plugins` lists the materials a device can use.
 - **Recipe steps:** any registered step by name. Built-ins are `deposit`,
   `etch`, `oxidize`, `implant` and `anneal`, whose fields are the arguments of
   `Recipe.deposit()` and so on. Plugin steps work too if they are

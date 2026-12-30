@@ -457,4 +457,4 @@ opentcad.process.structure_transfer.carry_structure(
 Write ``structure``'s doping, contacts and metadata onto ``mf`` (the
 mesh of the processed topography) in place, and return it.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/structure_transfer.py#L54)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/structure_transfer.py#L49)

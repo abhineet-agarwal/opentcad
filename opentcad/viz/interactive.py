@@ -20,7 +20,7 @@ from typing import Optional, Sequence
 
 import numpy as np
 
-from opentcad.geometry.formats import MATERIAL_NAMES, Material, MeshField
+from opentcad.geometry.formats import Material, MeshField
 
 from . import fields as F
 from .palette import (CATEGORICAL, FONT, INK, diverging_colorscale, material_color,
@@ -93,9 +93,9 @@ def doping_map(mf: MeshField, *, theme: str = "light", nx: int = 500,
     ink = INK[theme]
     net = F.net_doping(mf)
     g = F.sample_on_grid(mf, F.signed_log10(net, floor), nx=nx,
-                         materials=F.SEMICONDUCTORS)
-    nd = F.sample_on_grid(mf, mf.Nd, nx=nx, materials=F.SEMICONDUCTORS).z
-    na = F.sample_on_grid(mf, mf.Na, nx=nx, materials=F.SEMICONDUCTORS).z
+                         materials="semiconductors")
+    nd = F.sample_on_grid(mf, mf.Nd, nx=nx, materials="semiconductors").z
+    na = F.sample_on_grid(mf, mf.Na, nx=nx, materials="semiconductors").z
     zmax = max(2.0, float(np.ceil(np.nanmax(np.abs(g.z))))) if np.isfinite(g.z).any() else 2.0
     decades = int(zmax)
     log0 = int(round(np.log10(floor)))
@@ -110,13 +110,13 @@ def doping_map(mf: MeshField, *, theme: str = "light", nx: int = 500,
     cells = F.cells_on_grid(mf, g.x, g.y)
     mats = np.asarray(mf.material_ids)
     mat_at = np.where(cells >= 0, mats[np.clip(cells, 0, None)], -1)
-    semi_ids = [int(m) for m in F.SEMICONDUCTORS]
+    semi_ids = [int(m) for m in mf.materials if m.is_semiconductor]
     mask = (mat_at >= 0) & ~np.isin(mat_at, semi_ids)
     other = np.where(mask, 1.0, np.nan)
     names = np.full(cells.shape, "", dtype=object)
     for mid in np.unique(mat_at[mask]):
         m = Material(int(mid))
-        names[mat_at == mid] = MATERIAL_NAMES.get(m, m.name)
+        names[mat_at == mid] = m.display_name
     if mask.any():
         fig.add_trace(go.Heatmap(
             x=g.x, y=g.y, z=other, customdata=names, showscale=False,
@@ -147,8 +147,8 @@ def doping_map(mf: MeshField, *, theme: str = "light", nx: int = 500,
                                  line=dict(color=ink["primary"], width=2),
                                  name="p-n junction"))
     for m, (x, y) in F.material_labels(mf, min_thickness_frac=0.04).items():
-        if m not in F.SEMICONDUCTORS:
-            fig.add_annotation(x=x, y=y, text=MATERIAL_NAMES.get(m, m.name),
+        if not m.is_semiconductor:
+            fig.add_annotation(x=x, y=y, text=m.display_name,
                                showarrow=False,
                                font=dict(color=ink["secondary"], size=11))
     fig.update_layout(**_layout(theme, title))
@@ -194,7 +194,7 @@ def field_map(mf: MeshField, quantity: str, *, theme: str = "light",
     elif quantity in ("Electrons", "Holes"):
         vals = np.asarray(mf.grid.point_data[quantity], dtype=float)
         logv = np.log10(np.clip(vals, 1.0, None))
-        g = F.sample_on_grid(mf, logv, nx=nx, materials=F.SEMICONDUCTORS)
+        g = F.sample_on_grid(mf, logv, nx=nx, materials="semiconductors")
         x, y, z = g.x, g.y, g.z
         hi = float(np.ceil(np.nanmax(z))) if np.isfinite(z).any() else 1.0
         lo = max(0.0, hi - 16.0, float(np.floor(np.nanmin(z))))
@@ -267,7 +267,7 @@ def structure_map(mf: MeshField, *, theme: str = "light", nx: int = 500,
     for m in present:
         sel = mat_at == int(m)
         z[sel] = index[m]
-        names[sel] = MATERIAL_NAMES.get(m, m.name)
+        names[sel] = m.display_name
     n = len(present)
     scale = []
     for k, m in enumerate(present):
@@ -294,7 +294,7 @@ def structure_map(mf: MeshField, *, theme: str = "light", nx: int = 500,
                                  line=dict(color=ink["surface"], width=0.4),
                                  opacity=0.6, showlegend=False))
     for m, (lx, ly) in F.material_labels(mf, min_thickness_frac=0.04).items():
-        fig.add_annotation(x=lx, y=ly, text=MATERIAL_NAMES.get(m, m.name),
+        fig.add_annotation(x=lx, y=ly, text=m.display_name,
                            showarrow=False, font=dict(color="#ffffff", size=11))
     pts = F.points_um(mf)
     for c in mf.contacts:

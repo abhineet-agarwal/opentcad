@@ -124,7 +124,7 @@ def test_save_load_keeps_all_contact_fields(tmp_path):
                (b.name, b.contact_type, b.work_function_eV, b.flat_band_shift_V)
         assert np.array_equal(a.boundary_nodes, b.boundary_nodes)
     meta = json.loads((tmp_path / "m.json").read_text())
-    assert meta["meshfield_format"] == MESHFIELD_FORMAT
+    assert meta["meshfield_format"] == 1        # 2 only with a material from a file
     # Files written before versioning (no format, no flat_band_shift_V) still load.
     for c in meta["contacts"]:
         del c["flat_band_shift_V"]

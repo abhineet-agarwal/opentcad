@@ -199,7 +199,7 @@ copied to the meshed ``ContactTag``.
 
 [source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/structure.py#L49)
 
-Import from `opentcad.geometry.formats`: `MeshField`, `ContactTag`, `ProcessStep`, `Material`, `MATERIAL_NAMES`, `MESHFIELD_FORMAT`.
+Import from `opentcad.geometry.formats`: `MeshField`, `ContactTag`, `ProcessStep`, `Material`, `all_materials`, `find_material`, `MATERIAL_NAMES`, `MESHFIELD_FORMAT`.
 
 ## MeshField
 
@@ -214,7 +214,7 @@ class opentcad.geometry.formats.MeshField(
 
 Central interchange object. Wraps pyvista UnstructuredGrid + semiconductor fields.
 
-grid cell_data must have 'material_id' (int32, Material enum values).
+grid cell_data must have 'material_id' (int32, ``Material`` values).
 grid point_data may have 'Nd', 'Na' (float64, cm^-3).
 grid point_data may also have per-species dopant fields 'C_&lt;species>'
 (float64, cm^-3, e.g. 'C_boron'). Nd / Na stay the totals the device
@@ -222,7 +222,7 @@ solver reads; process steps that track a species keep
 Nd = untracked + sum(donor species) and likewise for Na. Doping set
 directly through Nd / Na (e.g. by the Structure DSL) is "untracked".
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L86)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L226)
 
 ### MeshField.n_points
 
@@ -263,6 +263,15 @@ property MeshField.material_ids
 ```
 
 ``Material`` value of each cell, shape (n_cells,).
+
+### MeshField.materials
+
+```python
+property MeshField.materials: list[Material]
+```
+
+The materials in the mesh, by number. Raises ValueError for a number
+that no listed member or material file has.
 
 ### MeshField.get_cells_for_material
 
@@ -365,6 +374,9 @@ Read a MeshField written by ``save`` (the ``.vtu`` and ``.json``
 pair). Files from before ``meshfield_format`` existed still load;
 a newer format than this version understands raises ValueError.
 
+A mesh made with a material from a file loads without that file, and can be
+plotted; simulating on it again needs the file.
+
 ### MeshField.summary
 
 ```python
@@ -393,7 +405,7 @@ A named electrical contact on a MeshField.
 ``work_function_eV``); a contact on an insulator acts as a metal gate,
 and ``flat_band_shift_V`` then offsets its potential (see below).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L30)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L153)
 
 ## ProcessStep
 
@@ -409,7 +421,7 @@ One entry of a MeshField's process history: what was done
 (``step_type``, e.g. ``"implant"``), to which dopant ``species`` if
 any, and the step's ``parameters``.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L73)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L213)
 
 ## Material
 
@@ -417,12 +429,16 @@ any, and the step's ``parameters``.
 class opentcad.geometry.formats.Material(IntEnum)
 ```
 
-Region materials. The integer value is what a MeshField stores as
-``material_id``; ``MATERIAL_NAMES`` gives the display name used to look
-up material parameters (e.g. ``"Silicon"``). A material needs a
-parameter file before the device solver can use it.
+What a region is made of. The integer value is what a MeshField stores
+as ``material_id``.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L15)
+The members listed here are the ones the code names. Every other
+``&lt;Symbol>.yaml`` in a materials data folder is a material too: get it
+with ``Material["HfO2"]``, or ``find_material`` to ignore case. Iterating
+over ``Material`` gives only the listed members; ``all_materials()`` gives
+both. The device solver needs a parameter file for any material it meets.
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L28)
 
 | Member | Value |
 |---|---|
@@ -438,6 +454,28 @@ parameter file before the device solver can use it.
 | `SIC` | `9` |
 | `SUBSTRATE` | `10` |
 
+## all_materials
+
+```python
+opentcad.geometry.formats.all_materials() -> list[Material]
+```
+
+Every material there is: the ones the code names, then the ones that
+files define, by symbol.
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L125)
+
+## find_material
+
+```python
+opentcad.geometry.formats.find_material(name: str) -> Material
+```
+
+The material called ``name``: its symbol or display name, ignoring
+case, spaces, "_" and "-". Raises ValueError listing the materials there are.
+
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/geometry/formats.py#L132)
+
 ## MATERIAL_NAMES
 
 ```python
@@ -447,5 +485,5 @@ opentcad.geometry.formats.MATERIAL_NAMES = {<Material.SI: 1>: 'Silicon', <Materi
 ## MESHFIELD_FORMAT
 
 ```python
-opentcad.geometry.formats.MESHFIELD_FORMAT = 1
+opentcad.geometry.formats.MESHFIELD_FORMAT = 2
 ```

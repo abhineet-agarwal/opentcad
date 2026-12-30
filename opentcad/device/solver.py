@@ -16,7 +16,7 @@ from __future__ import annotations
 import warnings
 import numpy as np
 from scipy.spatial import cKDTree
-from ..geometry.formats import MATERIAL_NAMES, Material, MeshField
+from ..geometry.formats import Material, MeshField
 from ..materials.database import MaterialParams
 from .physics import PhysicsConfig
 
@@ -819,6 +819,8 @@ class DeviceSolver:
             a_mat, b_mat = sorted((edge_region[e], edge_other_region[e]))
             interface_edges_by_pair.setdefault((a_mat, b_mat), []).append(e)
 
+        for pair in interface_edges_by_pair:
+            self._refuse_heterojunction(Material(pair[0]), Material(pair[1]))
         interface_phys_names = {
             pair: f"if_{Material(pair[0]).name}_{Material(pair[1]).name}"
             for pair in interface_edges_by_pair
@@ -867,9 +869,8 @@ class DeviceSolver:
                             elements=elements)
         for m in unique_mats:
             rname = Material(m).name
-            display = MATERIAL_NAMES.get(Material(m), rname)
             ds.add_gmsh_region(mesh=self._mesh_name, gmsh_name=rname,
-                               region=rname, material=display)
+                               region=rname, material=Material(m).display_name)
             self._region_materials[rname] = Material(m)
             try:
                 p = self._params_for_region(Material(m))
@@ -1067,8 +1068,22 @@ class DeviceSolver:
         names = [m.term_name for m in self.physics.recombination]
         return " + ".join(names) if names else "0"
 
+    def _refuse_heterojunction(self, a: Material, b: Material) -> None:
+        """Only the potential is joined across an interface between regions, so
+        two different semiconductors in contact would block all current between
+        them, and their band offset would be ignored."""
+        try:
+            insulators = [self._params_for_region(m).is_insulator for m in (a, b)]
+        except KeyError:
+            return              # no parameters: reported with the names that exist
+        if not any(insulators):
+            raise NotImplementedError(
+                f"{a.display_name} touches {b.display_name}: the device solver has no model of a "
+                "junction between two different semiconductors (band offsets, and current "
+                "across it). Use one semiconductor, or put an insulator between them.")
+
     def _params_for_region(self, mat: Material) -> MaterialParams:
-        display = MATERIAL_NAMES.get(mat, mat.name)
+        display = mat.display_name
         for key in (display, mat.name):
             if key in self.mat_params:
                 return self.mat_params[key]

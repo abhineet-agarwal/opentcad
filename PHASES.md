@@ -208,7 +208,7 @@ docs/assistant.md) and Plotly figures (opentcad.viz) ✓. Documentation ✓
 (a GitBook manual in docs/: tutorials, user guide, contributor guide and an
 API reference generated from the docstrings by tools/gen_api_docs.py; checked
 by tests/docs). On PyPI as
-`opentcad-hub` since 2026-12-29 (0.1.0) ✓. Next: GDS import. Packaging ready ✓ (clean
+`opentcad-hub` since 2026-12-29 (0.1.0; now 0.1.1) ✓. Next: GDS import. Packaging ready ✓ (clean
 wheel install passes its tests; docs/releasing.md). Solution-field maps ✓
 (DeviceSolver.snapshot, `fields` analysis). Device design from
 specifications, first slice ✓ (opentcad.design, `opentcad design check | run |
@@ -223,7 +223,7 @@ command output and `opentcad mcp`, docs/agents.md): an LLM can write, check, run
 and read simulations. It can't yet add materials or models; that is Phase 5.
 
 ## Phase 5 — Add anything by conversation
-Status: next. Not started.
+Status: in progress. 5.0 is done.
 Goal: someone who writes no Python describes an addition to an LLM, reviews a
 checked draft and accepts it. Every later simulation can use it.
 
@@ -232,11 +232,13 @@ material files with machine-read citations, per-run provenance, the revisioned
 private catalog, and the MCP server. Missing: everything that lets an
 LLM add rather than use.
 
-Milestone 5.0 — Materials defined by data
-      The materials a region can use are a fixed enum (`Material` in
-      geometry/formats.py), so a new one needs a code change. Take the list from
-      the material files instead. Saved MeshField files store the enum's numbers
-      and must still load.
+Milestone 5.0 — Materials defined by data  ✓
+      Any <Symbol>.yaml in a materials data folder is a material a region can
+      use (opentcad/materials/registry.py). The eleven the code names keep their
+      numbers; one from a file gets a number that depends only on its symbol, and
+      a saved mesh also names it. Refused, because the physics isn't there: two
+      different semiconductors in contact, and implants into anything but silicon.
+      Still missing: a file can't define a metal.
 Milestone 5.1 — A library that stays
       A folder of accepted additions that loads by itself in every session. Today
       a registered data folder lasts for one Python session unless it is packaged

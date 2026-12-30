@@ -15,7 +15,7 @@ opentcad.viz.fields.sample_on_grid(
     *,
     nx: int = 400,
     ny: Optional[int] = None,
-    materials: Optional[Iterable[Material]] = None,
+    materials: Materials = None,
 ) -> GridField
 ```
 
@@ -23,7 +23,7 @@ Sample nodal ``values`` on a regular grid by linear interpolation
 inside each mesh triangle. ``materials`` restricts to those cells.
 ``ny`` defaults to keep square pixels.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L61)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L66)
 
 ## GridField
 
@@ -34,7 +34,7 @@ class opentcad.viz.fields.GridField(x: np.ndarray, y: np.ndarray, z: np.ndarray)
 Values on a regular grid: ``z[j, i]`` at ``(x[i], y[j])``; NaN where
 there is no (selected) mesh.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L52)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L57)
 
 ## cells_on_grid
 
@@ -49,7 +49,7 @@ opentcad.viz.fields.cells_on_grid(
 Index of the mesh cell containing each grid point ``(x[i], y[j])``,
 shape (len(y), len(x)); −1 outside the mesh.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L84)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L89)
 
 ## cell_values_on_grid
 
@@ -59,7 +59,7 @@ opentcad.viz.fields.cell_values_on_grid(mf: MeshField, cell_values, x, y) -> np.
 
 Per-cell values on a grid (NaN outside the mesh), shape (len(y), len(x)).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L117)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L122)
 
 ## cell_gradient
 
@@ -70,7 +70,7 @@ opentcad.viz.fields.cell_gradient(mf: MeshField, values) -> np.ndarray
 Gradient of nodal ``values`` on each triangle, (n_cells, 2), in
 [value]/µm. Exact for the piecewise-linear field.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L94)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L99)
 
 ## electric_field_V_per_cm
 
@@ -81,7 +81,7 @@ opentcad.viz.fields.electric_field_V_per_cm(mf: MeshField, potential=None) -> np
 |E| = |∇ψ| on each triangle [V/cm], from the ``Potential`` point
 data of a solver snapshot (or ``potential`` given explicitly).
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L109)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L114)
 
 ## net_doping
 
@@ -91,7 +91,7 @@ opentcad.viz.fields.net_doping(mf: MeshField) -> np.ndarray
 
 Nd − Na [cm⁻³]: positive n-type, negative p-type.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L124)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L129)
 
 ## signed_log10
 
@@ -102,7 +102,7 @@ opentcad.viz.fields.signed_log10(values, floor: float = 1e14) -> np.ndarray
 sign(v)·log10(|v|/floor), and 0 for |v| ≤ floor. Keeps the n/p sign
 on a log scale; ±1 corresponds to ±10·floor, and so on.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L129)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L134)
 
 ## zero_contour
 
@@ -111,7 +111,7 @@ opentcad.viz.fields.zero_contour(
     mf: MeshField,
     values,
     *,
-    materials: Optional[Iterable[Material]] = frozenset({Material.SI, Material.POLY_SI, Material.SIGE, Material.GAN, Material.SIC, Material.SUBSTRATE}),
+    materials: Materials = 'semiconductors',
 ) -> np.ndarray
 ```
 
@@ -120,7 +120,7 @@ interpolation inside each triangle (exact for the mesh field).
 Returns an (n, 2, 2) array of ((x0, y0), (x1, y1)). With the net doping
 this is the metallurgical p-n junction.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L137)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L142)
 
 ## material_edges
 
@@ -131,7 +131,7 @@ opentcad.viz.fields.material_edges(mf: MeshField) -> np.ndarray
 Segments between cells of different material, plus the outer
 boundary. (n, 2, 2) array, for outlining regions.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L162)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L167)
 
 ## material_labels
 
@@ -149,7 +149,7 @@ whose typical thickness (area / longest bounding-box side) is below
 ``min_thickness_frac`` of the device height are left out — too thin
 to hold a label.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L189)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L194)
 
 ## vertical_cut
 
@@ -160,7 +160,7 @@ opentcad.viz.fields.vertical_cut(
     fields: dict,
     *,
     n: int = 600,
-    materials: Optional[Iterable[Material]] = frozenset({Material.SI, Material.POLY_SI, Material.SIGE, Material.GAN, Material.SIC, Material.SUBSTRATE}),
+    materials: Materials = 'semiconductors',
 ) -> dict[str, np.ndarray]
 ```
 
@@ -168,7 +168,7 @@ Sample ``fields`` ({name: nodal values}) down the line x = x_um.
 Returns {"y_um": ..., name: ...}; NaN where the line is outside the
 selected cells.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L217)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/fields.py#L222)
 
 ## points_um
 
@@ -320,7 +320,8 @@ Import from `opentcad.viz.palette`: `material_color`, `species_color`, `divergin
 opentcad.viz.palette.material_color(material: Material, theme: str = 'light') -> str
 ```
 
-Fill colour for a material; materials past the 8 slots share muted ink.
+Fill colour for a material; materials without a slot (those
+from files, and a few built-in ones) share muted ink.
 
 [source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L68)
 
@@ -336,7 +337,7 @@ opentcad.viz.palette.species_color(
 
 Line colour for a dopant species, fixed per species.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L76)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L77)
 
 ## diverging_colorscale
 
@@ -348,7 +349,7 @@ Plotly colorscale for signed data: p/negative = blue, n/positive =
 red, gray at zero. In dark mode the arms brighten away from the
 (dark) midpoint so near-zero recedes into the surface.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L86)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L87)
 
 ## sequential_colorscale
 
@@ -359,7 +360,7 @@ opentcad.viz.palette.sequential_colorscale(theme: str = 'light') -> list
 Plotly colorscale for magnitude: light→dark blue on a light surface,
 dark→light on a dark one.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L100)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L101)
 
 ## oklch
 
@@ -369,4 +370,4 @@ opentcad.viz.palette.oklch(hex_color: str) -> tuple[float, float, float]
 
 (L, C, h°) of an sRGB hex colour in OKLCH.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L120)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/viz/palette.py#L121)

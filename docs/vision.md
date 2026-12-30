@@ -52,7 +52,7 @@ work from the command line and Python, with no LLM at all.
 
 | You want to add | Today | What's missing |
 |---|---|---|
-| A material | Write a cited YAML file ([how](contributing.md#a-material)) | A region can only use materials on a list fixed in the code |
+| A material | Write a cited YAML file ([how](contributing.md#a-material)); any layer or region can then use it | Adding it by conversation |
 | A dopant | Write two YAML tables ([how](contributing.md#a-dopant-species)) | Adding it by conversation |
 | A physics model | Write a Python class ([Plugins](plugins.md#physics-models)) | Models written as an equation and cited parameters, with no Python |
 | A process step, analysis or metric | Write Python ([Plugins](plugins.md)) | A safe way to accept code from others |

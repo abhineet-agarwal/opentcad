@@ -251,6 +251,15 @@ def _cmd_plugins(args) -> int:
         print(f"  {cat:<14} {', '.join(plugins.available_models(cat))}")
     print("Metrics:")
     print(f"  {', '.join(plugins.available_metrics())}")
+    from opentcad.materials.registry import data_materials, material_file_problems
+    from opentcad.io.schema import _device_materials
+    print("Materials a device can use:")
+    print(f"  {', '.join(_device_materials())}")
+    for e in data_materials().values():
+        print(f"  {e.symbol:<18} {e.display_name}, "
+              f"{'insulator' if e.is_insulator else 'semiconductor'} ({e.path})")
+    for path, problem in material_file_problems().items():
+        print(f"  not usable: {path} {problem}")
     print("Data folders:")
     for kind in plugins.DATA_KINDS:
         for d in plugins.data_dirs(kind):

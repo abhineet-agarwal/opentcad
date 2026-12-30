@@ -97,8 +97,8 @@ people contribute.
    the band structure, constant mobilities and SRH lifetimes. Add the model blocks
    (Klaassen, velocity saturation, Auger/radiative, avalanche) you have sources
    for. Models that need a missing block will refuse to run on it.
-3. If it's a new region material, it needs a `Material` enum entry and a display
-   name in `opentcad/geometry/formats.py`.
+3. That's all: a layer or region can use it. The file's name is its symbol, and
+   `material` its display name. `opentcad plugins` lists it, or says why the file can't be used.
 4. Test that it loads and that `defaulted` lists exactly what you left out
    (`tests/materials`).
 
@@ -128,13 +128,11 @@ sure `opentcad check` passes.
 
 ## Good places to start
 
-**Working towards the vision.** These are the first steps of
+**Working towards the vision.** These are the next steps of
 [Phase 5](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md#phase-5--add-anything-by-conversation), in order:
 
-1. **Materials defined by data:** take the list of region materials from the material
-   files, not the fixed `Material` enum. Saved meshes must still load.
-2. **A library that stays:** a folder of accepted additions that loads in every session.
-3. **Propose, check, test and accept a material,** as functions in `opentcad.agent`, then
+1. **A library that stays:** a folder of accepted additions that loads in every session.
+2. **Propose, check, test and accept a material,** as functions in `opentcad.agent`, then
    as CLI commands and MCP tools.
 
 **Physics and tooling.** Real gaps, roughly from smallest to largest. Each is

@@ -56,7 +56,7 @@ Defined in [`opentcad/geometry/formats.py`](https://github.com/abhineet-agarwal/
 
 | Field | Where | Meaning |
 |---|---|---|
-| `material_id` | cell data | `Material` enum value |
+| `material_id` | cell data | `Material` value; a material defined by a file has a number made from its symbol |
 | `Nd`, `Na` | point data, cm⁻³ | Total donors / acceptors (what the solver reads) |
 | `C_<species>` | point data, cm⁻³ | Per-species concentration from implants (`mf.get_species("boron")`) |
 | `Potential`, `Electrons`, `Holes` | point data | Present on solver snapshots |
@@ -108,7 +108,7 @@ Outside the package:
 | `register_analysis` | Solver analyses `fn(solver, **kw)` | `DeviceSolver.run`, simulation files |
 | `register_model` | Mobility / recombination / BGN / statistics models | `PhysicsConfig`, simulation files |
 | `register_metric` | Numbers from analysis results | Sweeps |
-| `register_data_dir` | Material files, implant and diffusion tables | `load_material`, species lookup |
+| `register_data_dir` | Material files, implant and diffusion tables | `Material`, `load_material`, species lookup |
 
 Installed packages declare an `opentcad.plugins` entry point and are loaded on the
 first registry lookup. A name defined twice is an error, never an override.
@@ -116,9 +116,9 @@ first registry lookup. A name defined twice is an error, never an override.
 
 ### Planned changes
 
-[Phase 5](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md#phase-5--add-anything-by-conversation) changes four things here. None is built yet:
+[Phase 5](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md#phase-5--add-anything-by-conversation) changes four things here. The first is built, the others aren't yet:
 
-- **Region materials** come from the material files, not the `Material` enum.
+- **Region materials** (built) come from the material files as well as the `Material` enum.
 - **A library folder** of accepted additions loads by itself, next to the built-in data.
 - **`opentcad.agent`** gains operations that add to the library. The CLI and the MCP
   server wrap them, as they do for running simulations.

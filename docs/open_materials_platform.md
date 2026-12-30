@@ -38,8 +38,8 @@ exact; outputs remain conditional on data, approximations and validation evidenc
 
 See [simulation files](simulation_files.md), [plugins](plugins.md) and
 [architecture](architecture.md). Current deck checks are not full scientific
-capability validation. Material enum entries exceed shipped parameter files; plugins
-cannot yet add enum members. Recipes stage all topography before doping, so arbitrary
+capability validation. A material file in a data folder defines a material that regions can
+use; only Si and SiO₂ ship with one. Recipes stage all topography before doping, so arbitrary
 process interleaving is unsupported. Installed plugin discovery imports Python code;
 it cannot safely become automatic execution of public catalog artifacts.
 

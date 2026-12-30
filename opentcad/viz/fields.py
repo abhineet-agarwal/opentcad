@@ -16,15 +16,15 @@ the solver and the doping kernels see.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Optional
+from typing import Iterable, Literal, Optional, Union
 
 import numpy as np
 
 from opentcad.geometry.formats import Material, MeshField
 
-#: Materials whose doping means something (shown on doping maps).
-SEMICONDUCTORS = frozenset({Material.SI, Material.POLY_SI, Material.SIGE,
-                            Material.GAN, Material.SIC, Material.SUBSTRATE})
+#: Which cells to use: None for all, some materials, or ``"semiconductors"``
+#: for the materials whose doping means something.
+Materials = Union[Iterable[Material], Literal["semiconductors"], None]
 
 
 def points_um(mf: MeshField) -> np.ndarray:
@@ -41,10 +41,15 @@ def triangles(mf: MeshField) -> np.ndarray:
     return np.asarray(tris, dtype=np.int64)
 
 
-def _cell_mask(mf: MeshField, materials: Optional[Iterable[Material]]) -> np.ndarray:
+def _cell_mask(mf: MeshField, materials: Materials) -> np.ndarray:
     """True for cells to drop (matplotlib's mask convention)."""
     if materials is None:
         return np.zeros(mf.n_cells, dtype=bool)
+    if isinstance(materials, str):
+        if materials != "semiconductors":
+            raise ValueError(f"materials must be a list of materials, None or "
+                             f"'semiconductors', got {materials!r}")
+        materials = [m for m in mf.materials if m.is_semiconductor]
     keep = {int(m) for m in materials}
     return ~np.isin(np.asarray(mf.material_ids), list(keep))
 
@@ -60,7 +65,7 @@ class GridField:
 
 def sample_on_grid(mf: MeshField, values, *, nx: int = 400,
                    ny: Optional[int] = None,
-                   materials: Optional[Iterable[Material]] = None) -> GridField:
+                   materials: Materials = None) -> GridField:
     """Sample nodal ``values`` on a regular grid by linear interpolation
     inside each mesh triangle. ``materials`` restricts to those cells.
     ``ny`` defaults to keep square pixels."""
@@ -135,7 +140,7 @@ def signed_log10(values, floor: float = 1e14) -> np.ndarray:
 
 
 def zero_contour(mf: MeshField, values, *,
-                 materials: Optional[Iterable[Material]] = SEMICONDUCTORS
+                 materials: Materials = "semiconductors"
                  ) -> np.ndarray:
     """Line segments where nodal ``values`` cross zero, by linear
     interpolation inside each triangle (exact for the mesh field).
@@ -215,7 +220,7 @@ def material_labels(mf: MeshField, *, min_thickness_frac: float = 0.0
 
 
 def vertical_cut(mf: MeshField, x_um: float, fields: dict, *, n: int = 600,
-                 materials: Optional[Iterable[Material]] = SEMICONDUCTORS
+                 materials: Materials = "semiconductors"
                  ) -> dict[str, np.ndarray]:
     """Sample ``fields`` ({name: nodal values}) down the line x = x_um.
     Returns {"y_um": ..., name: ...}; NaN where the line is outside the

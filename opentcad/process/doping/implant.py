@@ -42,6 +42,7 @@ Physics:
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from typing import Callable, Optional, Tuple
 
@@ -140,6 +141,27 @@ def _range_density_per_cm(moments: PearsonMoments, profile: str):
     return lambda s: np.interp(s, depth, dens_per_cm, left=0.0, right=0.0)
 
 
+#: Semiconductors the silicon range tables are used for.
+_SILICON_LIKE = frozenset({Material.SI, Material.POLY_SI, Material.SUBSTRATE})
+
+
+def _check_stopping_materials(mf: MeshField) -> None:
+    """Every range table is for silicon. Refuse another semiconductor, and
+    warn about an insulator whose stopping power may be far from silicon's."""
+    others = [m for m in mf.materials if m.is_semiconductor and m not in _SILICON_LIKE]
+    if others:
+        raise ValueError(
+            f"can't implant a device containing {', '.join(m.display_name for m in others)}: "
+            "OpenTCAD's implant range tables are for silicon only. Set its doping directly "
+            "(doping_Na, doping_Nd) instead.")
+    films = [m for m in mf.materials if m.is_insulator and not m.is_builtin]
+    if films:
+        warnings.warn(
+            f"{', '.join(m.display_name for m in films)} is crossed with silicon's stopping power; "
+            "an implant that passes through it ends up at the wrong depth.", UserWarning,
+            stacklevel=3)
+
+
 def apply_implant(mf: MeshField,
                   species: str,
                   energy_keV: float,
@@ -196,6 +218,7 @@ def apply_implant(mf: MeshField,
                 f"on {dopant}: {e}") from e
         raise
     sigma_lat_um = float(sigma_lat_frac) * moments.dRp_um
+    _check_stopping_materials(mf)
     from opentcad.provenance import Source, note_value
     if sigma_lat_frac == 0.7:
         src = Source("OpenTCAD's default lateral-straggle ratio, not from a publication",

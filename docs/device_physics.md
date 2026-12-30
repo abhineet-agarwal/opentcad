@@ -78,10 +78,15 @@ register. Each file cites its sources.
   `calibration` block saying what was fitted and to what
   ([Calibration](calibration.md)).
 
-Shipped today: `Si.yaml` (complete) and `SiO2.yaml` (insulator). The `Material`
-enum has more entries (Si₃N₄, poly-Si, GaN, SiC, …) than there are parameter
-files. `load_material` names the files that exist when one is missing, and the
+Shipped today: `Si.yaml` (complete) and `SiO2.yaml` (insulator). To use another
+material, put its `<Symbol>.yaml` in a [data folder](plugins.md#data-folders). OpenTCAD
+also knows some names without a file (Si₃N₄, poly-Si, GaN, SiC, …), which only process
+steps can use until you add one. `load_material` names the files that exist when one is missing, and the
 solver refuses a region whose material has no parameters.
+
+A new file adds numbers, not physics. The solver refuses two different semiconductors
+in contact, because it has no model of the band offset or of the current across the
+junction. Implant and anneal data are for silicon only.
 
 ## Analyses
 

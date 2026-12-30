@@ -158,7 +158,7 @@ Apply an ion implant to *mf* in place; return a diagnostic record.
 
 ImplantResult diagnostic record.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/doping/implant.py#L143)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/doping/implant.py#L165)
 
 ## ImplantResult
 
@@ -185,7 +185,7 @@ Diagnostic summary returned alongside the in-place mutation.
 implanted (they differ for BF₂). `moments` are looked up at
 `dopant_energy_keV`.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/doping/implant.py#L65)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/doping/implant.py#L66)
 
 ## apply_anneal
 
@@ -497,4 +497,4 @@ boundary-vertex x positions the topmost non-vertical edge is the
 surface, so steps and trench floors are exact. Falls back to a flat
 max(y) surface for non-triangle meshes.
 
-[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/doping/implant.py#L86)
+[source](https://github.com/abhineet-agarwal/opentcad/blob/main/opentcad/process/doping/implant.py#L87)
