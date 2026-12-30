@@ -77,7 +77,7 @@ V, I = solver.iv_sweep("anode", "cathode", v_start=0.0, v_end=0.7, v_step=0.05)
 
 ## Status
 
-OpenTCAD is at version 0.1.0, its first, and is on PyPI as
+OpenTCAD is at version 0.1.1 and is on PyPI as
 [`opentcad-hub`](https://pypi.org/project/opentcad-hub/) (the [`opentcad` package there](https://pypi.org/project/opentcad/) is a different project). Phases 0–2 of the
 [roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md) are complete:
 - device simulation;
