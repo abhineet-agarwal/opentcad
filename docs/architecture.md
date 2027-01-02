@@ -22,9 +22,6 @@ These shape every module and are what reviewers check:
 6. **Local and private by default.** No network access unless configured: the
    assistant talks to a model server you choose, and the catalog has no publish
    path.
-7. **Data before code.** An extension that can be a checked data file should be one.
-   The [vision](vision.md) of adding to OpenTCAD by conversation depends on this:
-   a drafted file can be checked and reviewed without running it.
 
 ## Data flow
 
@@ -113,16 +110,6 @@ Outside the package:
 Installed packages declare an `opentcad.plugins` entry point and are loaded on the
 first registry lookup. A name defined twice is an error, never an override.
 `OPENTCAD_DISABLE_PLUGINS=1` runs the core alone.
-
-### Planned changes
-
-[Phase 5](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md#phase-5--add-anything-by-conversation) changes four things here. The first is built, the others aren't yet:
-
-- **Region materials** (built) come from the material files as well as the `Material` enum.
-- **A library folder** of accepted additions loads by itself, next to the built-in data.
-- **`opentcad.agent`** gains operations that add to the library. The CLI and the MCP
-  server wrap them, as they do for running simulations.
-- **Physics models** can be a data file holding an equation, as well as a Python class.
 
 ## Optional dependencies
 

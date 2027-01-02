@@ -5,7 +5,6 @@ added without editing OpenTCAD. Everything goes through
 `opentcad.plugins`, the same registry the built-ins use.
 
 Steps, analyses, models and metrics are Python; materials and dopants are data files.
-Adding them by describing them to an LLM is [planned](vision.md), not built.
 
 ## Process steps
 

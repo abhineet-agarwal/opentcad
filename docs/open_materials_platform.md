@@ -1,10 +1,5 @@
 # Open materials and simulation platform — proposed direction
 
-This is the detailed design behind the [vision](vision.md), which is the shorter
-introduction. The order of work is in the
-[roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md): Phase 5 (adding by conversation), Phase 6 (the shared
-library) and Phase 7 (more physics and solvers).
-
 **Status: design proposal, not an implemented platform or a promise of universal simulation.**
 The first [private local catalog slice](catalog.md) is implemented: typed
 materials/products/lots, equipment models/instances and descriptive process graphs;
@@ -32,8 +27,6 @@ exact; outputs remain conditional on data, approximations and validation evidenc
 | --- | --- |
 | Python API, checked YAML/JSON decks, CLI run/sweep | Negotiated contracts, pinned manifests and evidence bundles |
 | Material YAML and plugin registries | Versioned linked catalog, capability manifests and contribution assistant |
-| Cited values and per-run provenance records | Review labels and library revisions in the same record |
-| JSON output and MCP tools for running simulations | Tools for proposing, checking, testing and accepting additions |
 | Gmsh geometry, ViennaLS topography, DEVSIM device path | Additional backends with declared support and conversion losses |
 
 See [simulation files](simulation_files.md), [plugins](plugins.md) and
@@ -203,8 +196,6 @@ gate establishes useful ingestion and explicit limits, not arbitrary process sim
 
 ## Contribution by prompting, with an inspectable patch
 
-Phase 5 of the roadmap builds this workflow, starting with materials.
-
 A newcomer might say “add my measured Si/SiO2 capacitance curve” or “implement this
 mobility equation.” The assistant asks only for missing essentials, maps the request
 to typed entities, and produces a local draft patch with sources and unresolved fields.
@@ -224,12 +215,6 @@ Catalog text, uploads and generated code are untrusted. Indexing must not execut
 them, install packages or grant credentials. Executable plugins need an explicit
 installation/trust boundary. Preserve local exploratory drafts, small examples,
 field-level errors and a path to contribute data without writing Python.
-
-Physics models can avoid most of the code problem. DEVSIM takes its equations as text and
-differentiates them symbolically, so a model can be a data file: an equation, cited
-parameters and a validity range. A strict parser that accepts only known variables and
-functions checks it, and nothing in the file runs as Python. Models that need new
-unknowns or solver changes still need reviewed code.
 
 ## Simulation as a negotiated, executable contract
 
@@ -356,11 +341,6 @@ Use scoped labels such as `draft`, `schema_checked`, `numerically_verified`,
 These are distinct assertions. Withdrawn claims retain history and affected-run links.
 
 ## Milestones and acceptance gates
-
-These gates say what evidence each stage needs. The roadmap's phases say what is built
-first: Phase 5 supplies the drafting, checking and local library that gates 1 and 2
-rely on, Phase 6 is gate 2, and Phase 7 is gate 3. The negotiated contract in gate 1
-isn't scheduled in a phase yet.
 
 **1. A community-usable Si/SiO2 vertical slice.** Ship importable specimen data,
 catalog cards and an exportable contract for the NMOS comparison above, with constant

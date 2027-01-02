@@ -9,20 +9,6 @@ field. It works with 2-D cross-sections, joining [Gmsh](https://gmsh.info),
 [ViennaLS](https://viennatools.github.io/), [DEVSIM](https://devsim.org) and
 [PyVista](https://pyvista.org) through a shared mesh and field representation.
 
-## Vision
-
-OpenTCAD aims to be the one place anyone can simulate semiconductors and
-materials. Anyone should be able to add a material, physics model, process step,
-equipment or calibration data by describing it to an LLM. What they add is checked,
-keeps its source and stays in the software, so OpenTCAD gets better as people add to it.
-
-**What works today:** an LLM can write, check and run simulations; new materials,
-models and steps are added as files or Python plugins; and every run lists the
-values it used and their sources. **What comes next:** adding to OpenTCAD by
-conversation, starting with materials, then a library people can share. See the
-[vision](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/vision.md) and the
-[roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md).
-
 ## Quick start
 
 Requires Python 3.10 or newer on Linux or macOS. The package is called
@@ -132,8 +118,7 @@ and a compact model as its reference; threshold, swing and on-current are within
 The fitted mobility stays close to published values, and is up to 19 % below measured
 SKY130 silicon at high field and body bias. Topography
 models have not been checked against measured profiles, and avalanche breakdown
-is qualitative. Adding materials or models by conversation, and a shared library,
-are planned but not built. See the [roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md).
+is qualitative. See the [roadmap](https://github.com/abhineet-agarwal/opentcad/blob/main/PHASES.md) for ongoing work.
 
 ## Documentation
 
@@ -160,8 +145,7 @@ and evidence live under `examples/microrobot`; reusable physics stays in
 ## Contributing
 
 Contributions can include materials with citations, models with validation,
-process steps, analyses, examples, documentation and calibration data. The biggest
-open piece is the one the vision depends on: adding a material by conversation. The
+process steps, analyses, examples, documentation and calibration data. The
 [contributing guide](https://github.com/abhineet-agarwal/opentcad/blob/main/docs/contributing.md) covers development setup, conventions
 and extension points.
 

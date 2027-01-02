@@ -44,11 +44,10 @@ know:
 - **Runs can fail to converge.** The failed job says where, and gives a hint the
   agent can act on.
 - **Results are per cm of device width**, as everywhere in OpenTCAD.
-- **It can use OpenTCAD, not add to it.** There are no tools yet for adding a material,
+- **It can use OpenTCAD, not add to it.** There are no tools for adding a material,
   a model or measured data. An agent that can edit files can write a
   [material file](contributing.md#a-material) or a [plugin](plugins.md) for you; check
-  every value against its source. Adding by conversation is the project's
-  [next step](vision.md).
+  every value against its source.
 
 Without any of the above, telling a model to "use OpenTCAD" doesn't work by
 itself. OpenTCAD is new, so a model is unlikely to know its file format, and it

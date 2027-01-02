@@ -1,6 +1,5 @@
 > **Historical notes.** This is the original survey of which open tools to build on. Some of
-> it is out of date. For the current direction see [docs/vision.md](docs/vision.md), and
-> for the plan see [PHASES.md](PHASES.md).
+> it is out of date. For the current plan see [PHASES.md](PHASES.md).
 
 Layer 0 — Geometry and Meshing
 Gmsh — reuse as-is. The Python API is mature, it handles boolean geometry operations (critical for defining implant boxes, gate stacks, isolation regions), supports 2D and 3D unstructured tetrahedral meshes, and outputs to VTK natively. The gmsh.model.occ kernel provides the boolean solid geometry primitives needed for semiconductor structure definition. You want to wrap this, not replace it.
